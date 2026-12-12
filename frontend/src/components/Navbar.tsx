@@ -4,6 +4,7 @@ import {
   BarChart3,
   ChevronDown,
   ClipboardList,
+  Compass,
   Copy,
   Gift,
   LayoutDashboard,
@@ -12,6 +13,7 @@ import {
   Menu,
   Orbit,
   Package,
+  PackageSearch,
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
@@ -49,12 +51,16 @@ interface NavbarProps {
   onCopyReferralCode?: (code: string) => void;
 }
 
-const CUSTOMER_NAV_ITEMS: { id: CustomerTab; label: string }[] = [
-  { id: 'store', label: 'Khám phá' },
-  { id: 'products', label: 'Cửa hàng Sen' },
-  { id: 'gift-service', label: 'Set Quà' },
-  { id: 'lookup', label: 'Tra cứu đơn' },
-  { id: 'profile', label: 'Hồ sơ' },
+const CUSTOMER_NAV_ITEMS: {
+  id: CustomerTab;
+  label: string;
+  icon: React.FC<{ className?: string }>;
+}[] = [
+  { id: 'store', label: 'Khám phá', icon: Compass },
+  { id: 'products', label: 'Cửa hàng Sen', icon: ShoppingBag },
+  { id: 'gift-service', label: 'Set Quà', icon: Gift },
+  { id: 'lookup', label: 'Tra cứu đơn', icon: PackageSearch },
+  { id: 'profile', label: 'Hồ sơ', icon: User },
 ];
 
 const AMBASSADOR_NAV_ITEMS: {
@@ -178,13 +184,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className={`topbar-wrap ${themeClass}`}>
-      {/* STRICT SINGLE-ROW HORIZONTAL BAR (Zero Role Switcher, Zero Wrapping) */}
+      {/* STRICT SINGLE-ROW HORIZONTAL BAR (Centered Pill Bar via 3-Column Grid on lg+) */}
       <nav
-        className="flex flex-nowrap items-center justify-between gap-2 whitespace-nowrap xl:gap-4"
+        className="flex flex-nowrap items-center justify-between gap-2 whitespace-nowrap lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-3"
         aria-label="Điều hướng chính LotusShop"
       >
         {/* Left: Unified Brand Logo (lotus) */}
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2.5 lg:justify-self-start">
           <button
             type="button"
             onClick={() => {
@@ -214,21 +220,26 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Center: Strictly Role-Filtered Single-Row Pill Navigation */}
-        <div className="hidden min-w-0 flex-nowrap items-center justify-center lg:flex">
+        <div className="hidden min-w-0 flex-nowrap items-center justify-center lg:flex lg:justify-self-center">
           {isGuestOrCustomer && (
             <div className="nav-pill-bar" role="tablist" aria-label="Điều hướng Cửa hàng">
-              {CUSTOMER_NAV_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={customerTab === item.id}
-                  onClick={() => onCustomerTabChange(item.id)}
-                  className={`nav-pill-btn ${customerTab === item.id ? 'active' : ''}`}
-                >
-                  {item.label}
-                </button>
-              ))}
+              {CUSTOMER_NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = customerTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => onCustomerTabChange(item.id)}
+                    className={`nav-pill-btn !px-3 !py-1.5 ${active ? 'active' : ''}`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
 
@@ -282,7 +293,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Right: Auth / Profile Dropdown + Cart (Guest & Customer only) + Mobile Hamburger */}
-        <div className="flex shrink-0 flex-nowrap items-center gap-2 whitespace-nowrap">
+        <div className="flex shrink-0 flex-nowrap items-center gap-2 whitespace-nowrap lg:justify-self-end">
           {currentUser && roleMeta ? (
             <div className="relative shrink-0" ref={dropdownRef}>
               <button
@@ -531,23 +542,28 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="mt-3 rounded-2xl border border-gray-200 bg-white p-2.5 shadow-[0_16px_40px_rgba(17,14,32,0.1)] lg:hidden">
           {isGuestOrCustomer && (
             <div className="grid grid-cols-2 gap-1.5">
-              {CUSTOMER_NAV_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    onCustomerTabChange(item.id);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
-                    customerTab === item.id
-                      ? 'bg-[#F5F3FF] font-semibold text-[#6D28D9]'
-                      : 'text-[#374151] hover:bg-[#F9FAFB]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+              {CUSTOMER_NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = customerTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      onCustomerTabChange(item.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                      active
+                        ? 'bg-[#F5F3FF] font-semibold text-[#6D28D9]'
+                        : 'text-[#374151] hover:bg-[#F9FAFB]'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
 

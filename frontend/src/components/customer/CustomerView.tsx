@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AmbassadorCustomerPage } from '../../pages/AmbassadorCustomerPage';
 import { B2AImpactPage } from '../../pages/B2AImpactPage';
 import { CustomerProfilePage } from '../../pages/CustomerProfilePage';
@@ -13,6 +13,7 @@ import {
   SortOption,
   Voucher,
 } from '../../types';
+import { ProductDetailView } from '../products/ProductDetailView';
 import { CustomGiftRequestView } from './CustomGiftRequestView';
 import { LotusDribbbleLanding } from './LotusDribbbleLanding';
 import { OrderLookup } from './OrderLookup';
@@ -75,6 +76,43 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
   notify,
 }) => {
   const [onlyAmbassadorCurated, setOnlyAmbassadorCurated] = useState(false);
+  const [inspectedProductId, setInspectedProductId] = useState<number | null>(null);
+
+  useEffect(() => {
+    setInspectedProductId(null);
+  }, [activeTab]);
+
+  const inspectedProduct =
+    inspectedProductId !== null
+      ? products.find((p) => p.id === inspectedProductId) ?? null
+      : null;
+
+  const handleOpenProductDetail = (product: Product) => {
+    setInspectedProductId(product.id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  if (inspectedProduct && (activeTab === 'store' || activeTab === 'products')) {
+    const cartQty =
+      cartItems.find((item) => item.productId === inspectedProduct.id)?.quantity ?? 0;
+    return (
+      <ProductDetailView
+        product={inspectedProduct}
+        allProducts={products}
+        vouchers={vouchers}
+        selectedAmbassador={selectedAmbassador}
+        cartQuantity={cartQty}
+        onBack={() => setInspectedProductId(null)}
+        onSelectProduct={handleOpenProductDetail}
+        onAddToCart={onAddToCart}
+        onBuyNow={(p, qty) => {
+          onAddToCart(p, qty);
+          onOpenCart?.();
+        }}
+        notify={notify}
+      />
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -94,6 +132,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
           onSortChange={onSortChange}
           cartItems={cartItems}
           onAddToCart={onAddToCart}
+          onInspectProduct={handleOpenProductDetail}
           onlyAmbassadorCurated={onlyAmbassadorCurated}
           onToggleAmbassadorCurated={setOnlyAmbassadorCurated}
           onNavigateTab={onTabChange}
@@ -114,6 +153,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
           onSortChange={onSortChange}
           cartItems={cartItems}
           onAddToCart={onAddToCart}
+          onInspectProduct={handleOpenProductDetail}
           selectedAmbassador={selectedAmbassador}
           onlyAmbassadorCurated={onlyAmbassadorCurated}
           onToggleAmbassadorCurated={setOnlyAmbassadorCurated}
@@ -122,6 +162,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
             setOnlyAmbassadorCurated(false);
           }}
           onNavigateTab={onTabChange}
+          notify={notify}
         />
       )}
 

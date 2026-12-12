@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { ProductCard } from '../components/customer/ProductCard';
 import { ProductDetailModal } from '../components/products/ProductDetailModal';
-import { BOTANICAL_RITUALS, getCategoryEditorialMeta } from '../data/pagesContent';
 import {
   Ambassador,
   CartItem,
@@ -48,14 +47,20 @@ interface ProductsPageProps {
   onSortChange: (sort: SortOption) => void;
   cartItems: CartItem[];
   onAddToCart: (product: Product, quantity?: number) => void;
+  onInspectProduct?: (product: Product) => void;
   selectedAmbassador: Ambassador | null;
   onlyAmbassadorCurated: boolean;
   onToggleAmbassadorCurated: (only: boolean) => void;
   onClearAmbassador: () => void;
   onNavigateTab: (tab: CustomerTab) => void;
+  notify?: (
+    type: 'success' | 'error' | 'warning' | 'info',
+    title: string,
+    description?: string
+  ) => void;
 }
 
-const RITUAL_GRADIENTS = [
+const SHELF_GRADIENTS = [
   'linear-gradient(145deg, #fb842b, #f26a12)',
   'linear-gradient(145deg, #ff76b3, #f9579f)',
   'linear-gradient(145deg, #6733fb, #4d19e3)',
@@ -73,11 +78,13 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
   onSortChange,
   cartItems,
   onAddToCart,
+  onInspectProduct,
   selectedAmbassador,
   onlyAmbassadorCurated,
   onToggleAmbassadorCurated,
   onClearAmbassador,
   onNavigateTab,
+  notify,
 }) => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [onlyInStock, setOnlyInStock] = useState(false);
@@ -177,6 +184,38 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
       .slice(0, 3);
   }, [products, detailProduct]);
 
+  const categorySummaries = useMemo(() => {
+    const names = Array.from(
+      new Set([...LOTUS_CATEGORIES, ...products.map((p) => p.category)])
+    );
+    return names.map((catName, idx) => {
+      const items = products.filter((p) => p.category === catName);
+      const prices = items.map((p) => p.price);
+      const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
+      const maxPrice = prices.length > 0 ? Math.max(...prices) : 0;
+      const available = items.filter((p) => p.stock > 0).length;
+      const totalStock = items.reduce((sum, p) => sum + p.stock, 0);
+      return {
+        stepIndex: String(idx + 1).padStart(2, '0'),
+        category: catName,
+        count: items.length,
+        available,
+        totalStock,
+        minPrice,
+        maxPrice,
+        previewImage: items[0]?.imageUrl || FALLBACK_PRODUCT_IMAGE,
+      };
+    });
+  }, [products]);
+
+  const inspectProduct = (product: Product) => {
+    if (onInspectProduct) {
+      onInspectProduct(product);
+    } else {
+      setDetailProduct(product);
+    }
+  };
+
   const scrollToGallery = () => {
     const el = document.getElementById('products-gallery');
     if (el) {
@@ -201,6 +240,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
     setStockSortActive(false);
     onSortChange('default');
     onToggleAmbassadorCurated(false);
+    notify?.('info', 'Đã đặt lại bộ lọc', 'Hiển thị toàn bộ sản phẩm hiện có.');
   };
 
   const hasActiveFilters =
@@ -283,7 +323,10 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
               <div className="h-[340px] animate-pulse rounded-[24px] bg-white p-5" />
             ) : activeSpotlight ? (
               <div className="rounded-[24px] bg-white p-4 shadow-[0_12px_36px_rgba(20,18,26,0.06)] ring-1 ring-[#ecebf0]">
-                <div className="relative aspect-[16/10] overflow-hidden rounded-[18px] bg-[#f7f7f9]">
+                <div
+                  onClick={() => inspectProduct(activeSpotlight)}
+                  className="relative aspect-[16/10] cursor-pointer overflow-hidden rounded-[18px] bg-[#f7f7f9]"
+                >
                   <img
                     src={activeSpotlight.imageUrl || FALLBACK_PRODUCT_IMAGE}
                     alt={activeSpotlight.name}
@@ -293,7 +336,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                         img.src = FALLBACK_PRODUCT_IMAGE;
                       }
                     }}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition duration-500 hover:scale-105"
                   />
                   <div className="absolute left-3 top-3">
                     <span className="rounded-full bg-white/95 px-3 py-1 text-[11px] font-medium text-[#5e27f7] shadow-sm">
@@ -309,33 +352,37 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5e27f7]">
                     Tiêu điểm hôm nay
                   </p>
-                  <h2 className="mt-0.5 line-clamp-1 font-display text-lg font-medium text-[#14121a]">
+                  <h2
+                    onClick={() => inspectProduct(activeSpotlight)}
+                    className="mt-0.5 line-clamp-1 cursor-pointer font-display text-lg font-medium text-[#14121a] transition hover:text-[#5e27f7]"
+                  >
                     {activeSpotlight.name}
                   </h2>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#6f6d78]">
-                    {activeSpotlight.description ||
-                      getCategoryEditorialMeta(activeSpotlight.category).highlight}
-                  </p>
+                  {activeSpotlight.description && (
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#6f6d78]">
+                      {activeSpotlight.description}
+                    </p>
+                  )}
 
-                  {/* Pesto-inspired Botanical Notes & Stock Pill */}
+                  {/* Real Product Metadata & Stock Pills */}
                   <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                    {getCategoryEditorialMeta(activeSpotlight.category).notes.map((note) => (
-                      <span
-                        key={note}
-                        className="rounded-full bg-[#f7f7f9] px-2.5 py-0.5 text-[11px] font-medium text-[#5e27f7] ring-1 ring-[#ecebf0]"
-                      >
-                        {note}
-                      </span>
-                    ))}
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200/70">
-                      Còn {activeSpotlight.stock} SP
+                    <span className="rounded-full bg-[#f7f7f9] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#5e27f7] ring-1 ring-[#ecebf0]">
+                      SP-{String(activeSpotlight.id).padStart(3, '0')}
                     </span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200/70">
+                      Còn {activeSpotlight.stock} sản phẩm
+                    </span>
+                    {(cartQuantityMap.get(activeSpotlight.id) ?? 0) > 0 && (
+                      <span className="rounded-full bg-[#ffeef5] px-2.5 py-0.5 text-[11px] font-medium text-[#d42672]">
+                        Trong giỏ: {cartQuantityMap.get(activeSpotlight.id)}
+                      </span>
+                    )}
                   </div>
 
                   <div className="mt-3.5 flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setDetailProduct(activeSpotlight)}
+                      onClick={() => inspectProduct(activeSpotlight)}
                       className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[12px] border border-[#e2e1e8] bg-[#f7f7f9] px-3 py-2 text-xs font-medium text-[#14121a] transition hover:border-[#5e27f7] hover:bg-white hover:text-[#5e27f7]"
                     >
                       <Eye className="h-3.5 w-3.5" />
@@ -640,7 +687,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                   selectedAmbassador?.curatedProductIds.includes(product.id) ?? false
                 }
                 onAddToCart={(p) => onAddToCart(p, 1)}
-                onInspectProduct={(p) => setDetailProduct(p)}
+                onInspectProduct={(p) => inspectProduct(p)}
               />
             ))}
           </div>
@@ -652,7 +699,6 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
               const reachedMaxStock = !isOutOfStock && cartQty >= product.stock;
               const isCurated =
                 selectedAmbassador?.curatedProductIds.includes(product.id) ?? false;
-              const editorial = getCategoryEditorialMeta(product.category);
 
               return (
                 <article
@@ -661,7 +707,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                 >
                   <button
                     type="button"
-                    onClick={() => setDetailProduct(product)}
+                    onClick={() => inspectProduct(product)}
                     className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[18px] bg-[#f7f7f9] sm:w-52"
                   >
                     <img
@@ -685,6 +731,9 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                       <span className="rounded-full bg-[#f3eeff] px-3 py-1 text-xs font-medium text-[#5e27f7]">
                         {product.category}
                       </span>
+                      <span className="rounded-full bg-[#f7f7f9] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#6f6d78]">
+                        SP-{String(product.id).padStart(3, '0')}
+                      </span>
                       {isCurated && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#ff6bab] px-2.5 py-0.5 text-[11px] font-medium text-white">
                           <Award className="h-3 w-3" />
@@ -700,24 +749,18 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
                       )}
                     </div>
 
-                    <h3 className="mt-2 font-display text-lg font-medium text-[#14121a] sm:text-xl">
+                    <h3
+                      onClick={() => inspectProduct(product)}
+                      className="mt-2 cursor-pointer font-display text-lg font-medium text-[#14121a] transition hover:text-[#5e27f7] sm:text-xl"
+                    >
                       {product.name}
                     </h3>
 
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#6f6d78]">
-                      {product.description || editorial.highlight}
-                    </p>
-
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {editorial.notes.map((note) => (
-                        <span
-                          key={note}
-                          className="rounded-full bg-[#f7f7f9] px-2.5 py-0.5 text-[11px] text-[#3a3745]"
-                        >
-                          {note}
-                        </span>
-                      ))}
-                    </div>
+                    {product.description && (
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#6f6d78]">
+                        {product.description}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex flex-row items-center justify-between gap-3 border-t border-[#ecebf0] pt-4 sm:w-52 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
@@ -755,7 +798,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => setDetailProduct(product)}
+                        onClick={() => inspectProduct(product)}
                         className="flex w-full items-center justify-center gap-1.5 rounded-[12px] border border-[#e2e1e8] bg-white px-4 py-2 text-xs font-medium text-[#14121a] transition hover:border-[#5e27f7] hover:text-[#5e27f7]"
                       >
                         <Eye className="h-3.5 w-3.5" />
@@ -770,61 +813,84 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
         )}
       </section>
 
-      {/* 5. Botanical Ritual Bento (Outcrowd 01 / 02 / 03 style) */}
+      {/* 5. Live API Category Shelf Cards (Zero Hardcode) */}
       <section className="space-y-6">
         <div className="text-center">
           <h2 className="font-display text-[clamp(26px,3.6vw,44px)] font-light tracking-[-1.4px] text-[#14121a]">
-            Ba Dòng Sản Phẩm Chủ Đạo Từ Sen
+            Danh Mục Sản Phẩm Theo Dòng
           </h2>
           <p className="mt-1.5 text-sm text-[#6f6d78]">
-            Chọn nhanh từng dòng để lọc danh mục sản phẩm tương ứng
+            Tổng hợp số lượng, mức giá và tồn kho trực tiếp từ dữ liệu cửa hàng
           </p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-3">
-          {BOTANICAL_RITUALS.map((ritual, idx) => {
-            const count = categoryCounts.get(ritual.category) ?? 0;
-            return (
-              <article
-                key={ritual.category}
-                className="flex flex-col justify-between rounded-[28px] bg-[#f7f7f9] p-5 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(20,18,26,0.08)]"
+          {categorySummaries.map((item, idx) => (
+            <article
+              key={item.category}
+              className="flex flex-col justify-between rounded-[28px] bg-[#f7f7f9] p-5 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(20,18,26,0.08)]"
+            >
+              <div className="flex items-center gap-3.5 px-1 pb-4 pt-1">
+                <img
+                  src={item.previewImage}
+                  alt={item.category}
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (img.src !== FALLBACK_PRODUCT_IMAGE) {
+                      img.src = FALLBACK_PRODUCT_IMAGE;
+                    }
+                  }}
+                  className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-1 ring-[#ecebf0]"
+                />
+                <div className="min-w-0">
+                  <span className="text-xs font-medium text-[#6f6d78]">
+                    {item.available}/{item.count} sản phẩm còn hàng
+                  </span>
+                  <h3 className="mt-0.5 truncate text-base font-semibold text-[#14121a]">
+                    {item.category}
+                  </h3>
+                  <p className="mt-0.5 text-xs font-medium text-[#5e27f7]">
+                    {item.count > 0
+                      ? item.minPrice === item.maxPrice
+                        ? formatVND(item.minPrice)
+                        : `${formatVND(item.minPrice)} – ${formatVND(item.maxPrice)}`
+                      : 'Chưa có sản phẩm'}
+                  </p>
+                </div>
+              </div>
+
+              <div
+                style={{ background: SHELF_GRADIENTS[idx % SHELF_GRADIENTS.length] }}
+                className="flex min-h-[168px] flex-col justify-between rounded-[22px] p-5 text-white"
               >
-                <div className="px-2 pb-5 pt-1">
-                  <span className="text-xs font-medium text-[#6f6d78]">{ritual.originLabel}</span>
-                  <h3 className="mt-1 text-lg font-medium text-[#14121a]">{ritual.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#6f6d78]">{ritual.subtitle}</p>
+                <div className="flex items-start justify-between">
+                  <span className="rounded-full bg-white/20 px-3 py-1 text-xs backdrop-blur-sm">
+                    Tổng tồn kho: {item.totalStock}
+                  </span>
+                  <span className="font-display text-5xl font-light leading-none tracking-[-2px]">
+                    {item.stepIndex}
+                  </span>
                 </div>
 
-                <div
-                  style={{ background: RITUAL_GRADIENTS[idx % RITUAL_GRADIENTS.length] }}
-                  className="flex min-h-[190px] flex-col justify-between rounded-[22px] p-5 text-white"
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCategoryChange(item.category);
+                    scrollToGallery();
+                    notify?.(
+                      'info',
+                      `Đang lọc: ${item.category}`,
+                      `Hiển thị ${item.count} sản phẩm thuộc danh mục này.`
+                    );
+                  }}
+                  className="mt-5 flex w-full items-center justify-between rounded-[13px] bg-white px-4 py-2.5 text-xs font-medium text-[#14121a] transition hover:bg-[#0d0b14] hover:text-white"
                 >
-                  <div className="flex items-start justify-between">
-                    <span className="rounded-full bg-white/20 px-3 py-1 text-xs backdrop-blur-sm">
-                      {ritual.pairingTip}
-                    </span>
-                    <span className="font-display text-5xl font-light leading-none tracking-[-2px]">
-                      {ritual.stepIndex}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onCategoryChange(ritual.category);
-                      scrollToGallery();
-                    }}
-                    className="mt-5 flex w-full items-center justify-between rounded-[13px] bg-white px-4 py-2.5 text-xs font-medium text-[#14121a] transition hover:bg-[#0d0b14] hover:text-white"
-                  >
-                    <span>
-                      Khám phá {ritual.category} ({count} SP)
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </article>
-            );
-          })}
+                  <span>Lọc danh mục ({item.count} SP)</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 

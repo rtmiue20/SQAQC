@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Award,
+  CalendarClock,
   CheckCircle2,
-  Leaf,
+  Hash,
+  Layers,
   Minus,
   PackageCheck,
   Plus,
@@ -12,9 +14,8 @@ import {
   Tag,
   X,
 } from 'lucide-react';
-import { getCategoryEditorialMeta } from '../../data/pagesContent';
 import { Ambassador, Product, Voucher } from '../../types';
-import { FALLBACK_PRODUCT_IMAGE, formatVND } from '../../utils/format';
+import { FALLBACK_PRODUCT_IMAGE, formatDateTime, formatVND } from '../../utils/format';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -62,7 +63,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const maxStepQty = Math.max(1, remainingAddable);
   const effectiveQty = Math.min(quantity, maxStepQty);
 
-  const editorial = getCategoryEditorialMeta(product.category);
   const activeVouchers = vouchers.filter((v) => v.active);
   const isCuratedByAmbassador =
     selectedAmbassador?.curatedProductIds.includes(product.id) ?? false;
@@ -136,19 +136,28 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
             <div className="rounded-[22px] bg-[#f7f7f9] p-4">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#5e27f7]">
-                <Leaf className="h-3.5 w-3.5" />
-                <span>Hồ sơ hương vị &amp; nguồn gốc</span>
+                <Layers className="h-3.5 w-3.5" />
+                <span>Thông số sản phẩm</span>
               </div>
-              <p className="mt-1.5 text-xs text-[#3a3745]">{editorial.origin}</p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {editorial.notes.map((note) => (
-                  <span
-                    key={note}
-                    className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#14121a] ring-1 ring-[#ecebf0]"
-                  >
-                    {note}
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                <div className="rounded-[14px] bg-white p-2.5 ring-1 ring-[#ecebf0]">
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#6f6d78]">
+                    <Hash className="h-3 w-3 text-[#ff559d]" />
+                    Mã SP
                   </span>
-                ))}
+                  <p className="mt-0.5 font-mono text-xs font-semibold text-[#14121a]">
+                    SP-{String(product.id).padStart(3, '0')}
+                  </p>
+                </div>
+                <div className="rounded-[14px] bg-white p-2.5 ring-1 ring-[#ecebf0]">
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#6f6d78]">
+                    <CalendarClock className="h-3 w-3 text-[#5e27f7]" />
+                    Cập nhật
+                  </span>
+                  <p className="mt-0.5 truncate text-xs font-semibold text-[#14121a]">
+                    {formatDateTime(product.updatedAt)}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -157,7 +166,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           <div className="flex flex-col md:col-span-7">
             <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3 py-1 text-[11.5px] font-medium text-[#3a3745]">
               <Sparkles className="h-3.5 w-3.5 text-[#ff559d]" />
-              <span>{editorial.badge}</span>
+              <span>{product.category}</span>
             </div>
 
             <h2
@@ -183,14 +192,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               )}
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-[#6f6d78]">
-              {product.description || editorial.highlight}
-            </p>
-
-            <div className="mt-4 rounded-[18px] bg-[#f7f7f9] p-3.5">
-              <p className="text-xs font-medium text-[#14121a]">Gợi ý sử dụng &amp; bảo quản</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#6f6d78]">{editorial.ritual}</p>
-            </div>
+            {product.description && (
+              <p className="mt-4 text-sm leading-relaxed text-[#6f6d78]">{product.description}</p>
+            )}
 
             {(selectedAmbassador || activeVouchers.length > 0) && (
               <div className="mt-4 space-y-2">

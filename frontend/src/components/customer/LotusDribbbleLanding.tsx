@@ -27,6 +27,7 @@ interface LotusDribbbleLandingProps {
   onSortChange: (sort: SortOption) => void;
   cartItems: CartItem[];
   onAddToCart: (product: Product, quantity?: number) => void;
+  onInspectProduct?: (product: Product) => void;
   onlyAmbassadorCurated: boolean;
   onToggleAmbassadorCurated: (only: boolean) => void;
   onNavigateTab: (tab: CustomerTab) => void;
@@ -132,6 +133,7 @@ export const LotusDribbbleLanding: React.FC<LotusDribbbleLandingProps> = ({
   onSortChange,
   cartItems,
   onAddToCart,
+  onInspectProduct,
   onlyAmbassadorCurated,
   onToggleAmbassadorCurated,
   onNavigateTab,
@@ -848,7 +850,13 @@ export const LotusDribbbleLanding: React.FC<LotusDribbbleLandingProps> = ({
         onSortChange={onSortChange}
         cartItems={cartItems}
         onAddToCart={(p) => onAddToCart(p, 1)}
-        onInspectProduct={(p) => setDetailProduct(p)}
+        onInspectProduct={(p) => {
+          if (onInspectProduct) {
+            onInspectProduct(p);
+          } else {
+            setDetailProduct(p);
+          }
+        }}
         selectedAmbassador={selectedAmbassador}
         onlyAmbassadorCurated={onlyAmbassadorCurated}
         onToggleAmbassadorCurated={onToggleAmbassadorCurated}
