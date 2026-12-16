@@ -64,9 +64,9 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
     const parsedPrice = Number(price);
     if (price.trim() === '' || Number.isNaN(parsedPrice)) {
       nextErrors.price = 'Vui lòng nhập giá bán hợp lệ';
-    } else if (mode === 'edit' && parsedPrice <= 0) {
-      // [SQA-BUG-01] Only Edit mode rejects <= 0; Create mode intentionally allows 0 or negative price
-      nextErrors.price = 'Giá bán phải lớn hơn 0';
+    } else if (parsedPrice <= 0) {
+      // [FIX SQA-BUG-01] Reject zero or negative price in BOTH create and edit modes
+      nextErrors.price = 'Giá bán sản phẩm phải lớn hơn 0';
     }
 
     const parsedStock = Number(stock);
@@ -100,14 +100,23 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#100d1c]/55 p-4 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={mode === 'create' ? 'Thêm sản phẩm Sen mới' : 'Chỉnh sửa sản phẩm'}
+        className="w-full max-w-lg rounded-[28px] bg-white shadow-[0_28px_80px_rgba(0,0,0,0.24)]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-[#ecebf0] px-6 py-4">
           <div>
-            <h3 className="text-base font-extrabold text-slate-900">
-              {mode === 'create' ? 'Thêm sản phẩm mới' : 'Chỉnh sửa sản phẩm'}
+            <h3 className="font-display text-lg font-medium text-[#14121a]">
+              {mode === 'create' ? 'Thêm sản phẩm Sen mới' : 'Chỉnh sửa sản phẩm'}
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#6f6d78]">
               {mode === 'create'
                 ? 'Nhập thông tin chi tiết để đưa sản phẩm lên cửa hàng.'
                 : `Cập nhật thông tin cho #${initialProduct?.id}`}
@@ -117,41 +126,40 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            aria-label="Đóng biểu mẫu sản phẩm"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f5f5f7] text-[#14121a] transition hover:bg-[#0d0b14] hover:text-white"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* [SQA-BUG-01] noValidate + step="any" without min on price allows testing price <= 0 on Create */}
         <form onSubmit={handleSubmit} className="space-y-4 p-6" noValidate>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Tên sản phẩm <span className="text-rose-500">*</span>
+            <label className="mb-1 block text-xs font-medium text-[#3a3745]">
+              Tên sản phẩm <span className="text-[#ff559d]">*</span>
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="VD: Áo Khoác Denim Minimalist"
-              className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition ${
-                errors.name
-                  ? 'border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10'
-                  : 'border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10'
-              }`}
+              placeholder="VD: Trà Sen Bách Diệp Tây Hồ"
+              className={`w-full rounded-[13px] border px-3.5 py-2.5 text-sm text-[#14121a] outline-none transition ${errors.name
+                  ? 'border-[#ff559d]'
+                  : 'border-[#e2e1e8] focus:border-[#5e27f7]'
+                }`}
             />
-            {errors.name && <p className="mt-1 text-xs text-rose-600">{errors.name}</p>}
+            {errors.name && <p className="mt-1 text-xs text-[#c81e68]">{errors.name}</p>}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Danh mục <span className="text-rose-500">*</span>
+              <label className="mb-1 block text-xs font-medium text-[#3a3745]">
+                Danh mục <span className="text-[#ff559d]">*</span>
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                className="w-full rounded-[13px] border border-[#e2e1e8] bg-white px-3 py-2.5 text-sm text-[#14121a] outline-none transition focus:border-[#5e27f7]"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -162,8 +170,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Giá bán (VNĐ) <span className="text-rose-500">*</span>
+              <label className="mb-1 block text-xs font-medium text-[#3a3745]">
+                Giá bán (VNĐ) <span className="text-[#ff559d]">*</span>
               </label>
               <input
                 type="number"
@@ -171,18 +179,17 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="450000"
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition ${
-                  errors.price
-                    ? 'border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10'
-                    : 'border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10'
-                }`}
+                className={`w-full rounded-[13px] border px-3.5 py-2.5 text-sm text-[#14121a] outline-none transition ${errors.price
+                    ? 'border-[#ff559d]'
+                    : 'border-[#e2e1e8] focus:border-[#5e27f7]'
+                  }`}
               />
-              {errors.price && <p className="mt-1 text-xs text-rose-600">{errors.price}</p>}
+              {errors.price && <p className="mt-1 text-xs text-[#c81e68]">{errors.price}</p>}
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Tồn kho <span className="text-rose-500">*</span>
+              <label className="mb-1 block text-xs font-medium text-[#3a3745]">
+                Tồn kho <span className="text-[#ff559d]">*</span>
               </label>
               <input
                 type="number"
@@ -191,61 +198,58 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 value={stock}
                 onChange={(e) => setStock(e.target.value)}
                 placeholder="10"
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition ${
-                  errors.stock
-                    ? 'border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10'
-                    : 'border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10'
-                }`}
+                className={`w-full rounded-[13px] border px-3.5 py-2.5 text-sm text-[#14121a] outline-none transition ${errors.stock
+                    ? 'border-[#ff559d]'
+                    : 'border-[#e2e1e8] focus:border-[#5e27f7]'
+                  }`}
               />
-              {errors.stock && <p className="mt-1 text-xs text-rose-600">{errors.stock}</p>}
+              {errors.stock && <p className="mt-1 text-xs text-[#c81e68]">{errors.stock}</p>}
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#3a3745]">
               URL hình ảnh (Unsplash)
             </label>
             <input
               type="url"
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="Để trống sẽ dùng ảnh mặc định"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+              placeholder="Để trống sẽ dùng ảnh minh họa Lotus mặc định"
+              className="w-full rounded-[13px] border border-[#e2e1e8] px-3.5 py-2.5 text-sm text-[#14121a] outline-none transition focus:border-[#5e27f7]"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Mô tả ngắn
-            </label>
+            <label className="mb-1 block text-xs font-medium text-[#3a3745]">Mô tả ngắn</label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Chất liệu, thông số nổi bật..."
-              className="w-full resize-none rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+              placeholder="Nguồn gốc, hương vị, quy cách đóng gói..."
+              className="w-full resize-none rounded-[13px] border border-[#e2e1e8] px-3.5 py-2.5 text-sm text-[#14121a] outline-none transition focus:border-[#5e27f7]"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[#ecebf0] pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="btn-outline-pill !py-2 !px-4 !text-sm"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+              className="rounded-xl bg-[#111827] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#231f31] disabled:opacity-60"
             >
               {submitting
                 ? 'Đang lưu...'
                 : mode === 'create'
-                ? 'Lưu sản phẩm'
-                : 'Cập nhật'}
+                  ? 'Lưu sản phẩm'
+                  : 'Cập nhật'}
             </button>
           </div>
         </form>

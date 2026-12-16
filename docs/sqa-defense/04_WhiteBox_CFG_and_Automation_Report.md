@@ -67,10 +67,28 @@ Trong vòng lặp duyệt danh sách đơn giới thiệu `for (Order order : or
 - **Môi trường:** Java `21.0.4` LTS, Spring Boot `3.4.2`, H2 In-Memory (`ActiveProfiles("test")`), Vite `6.4.6`, TypeScript `5.x`.
 - **Trên bản `v1.0 Beta` (`LotusShopIntegrationTest`)**:
   - Thực thi **8/8 test methods PASS** (tổng thời gian `~10.3s`), tái hiện tự động bằng mã nguồn cả 6 lỗi nghiệp vụ (`SQA-BUG-01..06`) và kiểm chứng biên tồn kho (`stock = 0`, `stock = 1`, `stock = 3`).
-- **Trên bản `v2.0 Production` (`LotusShopIntegrationTest` + `AccessControlSecurityTest`)**:
-  - Toàn bộ Test Suite Nghiệp vụ Hồi quy + **12 Test Cases Bảo mật JWT/RBAC/Anti-IDOR** đạt **100% PASS (0 Failures, 0 Errors)**.
+- **Trên bản `v2.0` (`LotusShopIntegrationTest` + `AccessControlSecurityTest`)**:
+  - Mốc v2.0 (PR `#20`): **23/23 phương thức JUnit 5 PASS** (8 Integration + 15 Security, tổng 68 HTTP calls & >105 assertions, 0 Failures, 0 Errors).
+  - Mốc HEAD (`c9c8994`, sau PR `#21`): mở rộng lên **27/27 phương thức JUnit 5 PASS** (9 Integration + 18 Security, thời gian chạy ~15.4s, 0 Failures, 0 Errors).
 
-### 3.2. Kết quả Cổng Kiểm soát GitHub Actions (`.github/workflows/ci-sqa.yml`)
+### 3.2. Kết quả Đo Thực nghiệm Thời gian Phản hồi REST API (Cập nhật Vòng 2)
+- **Môi trường:** Windows 11, JDK `21.0.4` LTS, Spring Boot `3.4.2` (`lotus-shop-backend-2.0.0.jar`), profile `h2` (H2 In-Memory), localhost cổng `8089`, 2 warm-up + **N = 20 lượt/endpoint** (tổng 160 requests đơn luồng).
+
+| API Endpoint đại diện | HTTP | N | Min (ms) | Avg (ms) | P95 (ms) | Max (ms) | SLA (≤300 / ≤500ms) |
+|---|---|---|---|---|---|---|---|
+| `GET /api/products` | 200 | 20 | 5.6 | 17.3 | 29.3 | 31.8 | ĐẠT |
+| `POST /api/auth/login` (BCrypt + JWT) | 200 | 20 | 75.2 | 81.7 | 90.1 | 91.6 | ĐẠT |
+| `POST /api/vouchers/validate` | 200 | 20 | 4.5 | 13.6 | 27.2 | 27.5 | ĐẠT |
+| `GET /api/orders/lookup?phone=0901234567` | 200 | 20 | 4.5 | 14.7 | 27.4 | 29.3 | ĐẠT |
+| `GET /api/orders/lookup?phone=@@@` (Fail-closed) | 400 | 20 | 3.4 | 14.9 | 16.6 | 23.5 | ĐẠT |
+| `GET /api/orders/my` (JWT Customer) | 200 | 20 | 10.4 | 22.8 | 34.9 | 38.8 | ĐẠT |
+| `GET /api/dashboard/summary` (JWT Admin) | 200 | 20 | 7.7 | 25.9 | 40.4 | 43.2 | ĐẠT |
+| `GET /api/ambassadors/AMB-UEHGREEN/dashboard` | 200 | 20 | 28.6 | 31.5 | 34.8 | 35.1 | ĐẠT |
+| **TỔNG HỢP (8 Endpoints / 160 Requests)** | — | **160** | **3.4** | **27.8** | — | **91.6** | **ĐẠT (H2 đơn luồng)** |
+
+> *Giới hạn:* Kết quả trên phản ánh tải đơn luồng trên H2 In-Memory (RAM); trước khi vận hành tải lớn trên MariaDB 11 cần bổ sung Stress Test (k6/JMeter) và khóa đồng thời `@Version`.
+
+### 3.3. Kết quả Cổng Kiểm soát GitHub Actions (`.github/workflows/ci-sqa.yml`)
 Pipeline tự động kích hoạt trên mọi `push` và `pull_request` với 4 Job độc lập:
 1. **`backend-ci`**: Biên dịch 52+ tệp nguồn Java 21, chạy JUnit Surefire, xuất báo cáo XML và đóng gói JAR.
 2. **`frontend-ci`**: Chạy `tsc --noEmit` (0 lỗi kiểu tĩnh) và `vite build` đóng gói production bundle.

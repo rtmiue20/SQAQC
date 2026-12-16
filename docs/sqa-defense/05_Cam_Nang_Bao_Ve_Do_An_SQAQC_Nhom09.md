@@ -1,5 +1,5 @@
 # CẨM NANG BẢO VỆ ĐỒ ÁN SQA & QC — NHÓM 09 (UEH)
-## Dự án: LOTUS SHOP (B2A2C) — Từ Bản Cài Cắm Lỗi (`v1.0 Beta`) Đến Bản Thương Mại Hoàn Chỉnh (`v2.0 Production`)
+## Dự án: LOTUS SHOP (B2A2C) — Từ Phiên bản Nền (`v1.0 Beta`) Đến Phiên bản Cải tiến (`v2.0`)
 
 Tài liệu này gom toàn bộ **kịch bản thuyết trình**, **kịch bản Live Demo 5 phút** và **15 câu hỏi phản biện chuyên sâu kèm đáp án chuẩn** để Nhóm 09 tự tin bảo vệ đạt điểm tối đa.
 
@@ -9,7 +9,7 @@ Tài liệu này gom toàn bộ **kịch bản thuyết trình**, **kịch bản
 
 > *"Thưa thầy/cô, thay vì lấy một trang web bán quần áo mẫu rồi đi mò lỗi ngẫu nhiên, Nhóm 09 xây dựng **LotusShop** — một nền tảng thương mại điện tử lấy **Hoa Sen & Thiên nhiên** làm chủ đạo theo mô hình **B2A2C (Business → Ambassador → Customer)** gắn liền với thực tế sinh viên trường Kinh tế UEH: kết nối từ nền tảng cung ứng & chế tác (Business) qua các **Đại sứ là CLB Sinh viên UEH / KOC sống xanh (Ambassador)** đến khách hàng lẻ và dịch vụ **Thiết kế Set Quà Sen sự kiện**.*
 >
-> *Về mặt kỹ thuật SQA/QC, nhóm chủ động áp dụng phương pháp **Controlled Fault Seeding (Cài cắm lỗi có kiểm soát)**: xây dựng bản **`v1.0 Beta`** chứa đúng **6 lỗi nghiệp vụ trọng yếu (`SQA-BUG-01..06`)** và **10 lỗ hổng phân quyền/bảo mật (`DEF-AC-001..010`)**, áp dụng quy trình 5 bước IPO + Inspection + White-box CFG + JUnit/Newman CI/CD để bắt trọn 100% lỗi, sau đó phát triển bản **`v2.0 Production`** vá triệt để toàn bộ 16 lỗi và vượt qua 100% kiểm thử hồi quy."*
+> *Về mặt kỹ thuật SQA/QC, nhóm triển khai **Chiến lược kiểm định hai giai đoạn (`v1.0 Beta` → `v2.0`)**: thực thi kiểm định đa tầng (quy trình IPO 5 bước + Inspection 6 bước + White-box CFG/McCabe + JUnit/Newman CI/CD) trên phiên bản nền **`v1.0 Beta`** (commit `529b622`) để phát hiện **6 lỗi nghiệp vụ trọng yếu (`SQA-BUG-01..06`)** và **10 lỗ hổng phân quyền/bảo mật (`DEF-AC-001..010`)**, sau đó nâng cấp lên phiên bản **`v2.0`** xác nhận khắc phục **16/16 khiếm khuyết đã ghi nhận (Defect Closure Rate = 100%)** và vượt qua 100% tập kiểm thử hồi quy."*
 
 ---
 
@@ -62,8 +62,8 @@ cd backend
 1. **Hỏi: Sự khác biệt giữa SQA và QC được nhóm thể hiện cụ thể thế nào trong dự án LotusShop?**
    - **Đáp:** **SQA (Đảm bảo chất lượng – hướng quy trình, phòng ngừa)** được thể hiện qua việc thiết lập mô hình IPO, Work Instructions `WI-01..05`, ma trận RACI, thực hiện Inspection trên SRS & Test Plan (nâng mức đạt checklist từ `26.7%` lên `100%` trước khi test), chuẩn hóa Issue/PR Template và dựng cổng CI/CD tự động. **QC (Kiểm soát chất lượng – hướng sản phẩm, phát hiện)** được thể hiện qua việc thực thi Code Review, vẽ CFG, chạy JUnit MockMvc & Postman/Newman trên sản phẩm để phát hiện 16 lỗi cụ thể (`SQA-BUG-01..06` và `DEF-AC-001..010`) rồi retest xác nhận bản vá trên `v2.0`.
 
-2. **Hỏi: Tại sao nhóm lại chủ động cài cắm lỗi (Fault Seeding) vào bản v1.0 thay vì viết code hoàn chỉnh ngay từ đầu?**
-   - **Đáp:** Trong kỹ thuật SQA/QC (kỹ thuật *Mutation Testing / Fault Seeding*), việc đưa vào một tập lỗi đa dạng đã biết trước (bao phủ cả Validation, Tài chính/Hoa hồng, Toàn vẹn Tồn kho và Phân quyền OWASP) giúp đo lường chính xác **Defect Detection Percentage (DDP)** của bộ Test Case và công cụ CI/CD, đồng thời mô phỏng trọn vẹn vòng đời khép kín của Defect từ `Open → Assigned → Fixed trên nhánh v2.0 → Retest & Regression → Closed`.
+2. **Hỏi: Tại sao nhóm lưu giữ song song hai mốc phiên bản `v1.0 Beta` và `v2.0` trong kho mã nguồn?**
+   - **Đáp:** Việc lưu vết hai mốc phiên bản (`v1.0.0-beta` commit `529b622` và `v2.0.0` commit `da3cfc4` → HEAD `c9c8994`) giúp hội đồng có thể trực tiếp đối chiếu trước–sau cải tiến, kiểm chứng vòng đời khép kín của 16 khiếm khuyết (`Open → Assigned → Fixed → Retest & Regression → Closed`, đạt **Defect Closure Rate = 100%**) và đánh giá khách quan hiệu quả của các công cụ kiểm thử tự động & CI/CD. Nhóm cũng phân biệt rõ Defect Closure Rate với DDP (vốn chỉ xác lập đầy đủ sau giai đoạn vận hành thương mại thực tế).
 
 3. **Hỏi: Hàm `lookupByPhone` có độ phức tạp McCabe $V(G) = 4$ (rất thấp, dưới ngưỡng 10), tại sao nhóm vẫn kết luận hàm này có rủi ro nghiêm trọng?**
    - **Đáp:** Vì $V(G)$ chỉ đo **độ phức tạp cấu trúc và số đường kiểm thử tối thiểu (Testability)** chứ không đo tính đúng đắn về ngữ nghĩa bảo mật. Với $V(G)=4$, hàm rất dễ phủ 100% nhánh bằng 4 test case, nhưng do lập trình theo tư duy **Fail-Open** (đầu vào lỗi lại gọi `findAll()`), tới 3/4 đường độc lập (75%) làm lộ toàn bộ dữ liệu khách hàng. Ở `v2.0`, nhóm chuyển sang **Fail-Closed** ($V(G)=1$, đầu vào sai ném `400` ngay).

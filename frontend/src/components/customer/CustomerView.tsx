@@ -1,17 +1,33 @@
-import React, { useState } from 'react';
-import { Award, Flower2, Gift, PackageSearch } from 'lucide-react';
-import { Ambassador, CartItem, CustomerTab, Product, SortOption } from '../../types';
-import { AmbassadorShowcase } from './AmbassadorShowcase';
+import React from 'react';
+import { AmbassadorCustomerPage } from '../../pages/AmbassadorCustomerPage';
+import { B2AImpactPage } from '../../pages/B2AImpactPage';
+import { CustomerProfilePage } from '../../pages/CustomerProfilePage';
+import { EcosystemPage } from '../../pages/EcosystemPage';
+import { ProductsPage } from '../../pages/ProductsPage';
+import {
+  Ambassador,
+  AuthUser,
+  B2AAnalytics,
+  CartItem,
+  CustomerTab,
+  Product,
+  SortOption,
+  Voucher,
+} from '../../types';
+import { ProductDetailView } from '../products/ProductDetailView';
 import { CustomGiftRequestView } from './CustomGiftRequestView';
-import { HeroBanner } from './HeroBanner';
+import { LotusDribbbleLanding } from './LotusDribbbleLanding';
 import { OrderLookup } from './OrderLookup';
-import { ProductCatalog } from './ProductCatalog';
 
 interface CustomerViewProps {
   activeTab: CustomerTab;
   onTabChange: (tab: CustomerTab) => void;
+  inspectedProductId: number | null;
+  onNavigateProduct: (productId: number | null) => void;
   products: Product[];
+  vouchers: Voucher[];
   ambassadors: Ambassador[];
+  b2aAnalytics: B2AAnalytics | null;
   selectedAmbassador: Ambassador | null;
   onSelectAmbassador: (amb: Ambassador | null) => void;
   loadingProducts: boolean;
@@ -22,18 +38,31 @@ interface CustomerViewProps {
   sort: SortOption;
   onSortChange: (sort: SortOption) => void;
   cartItems: CartItem[];
-  onAddToCart: (product: Product) => void;
+  onAddToCart: (product: Product, quantity?: number) => void;
+  onOpenCart?: () => void;
   lookupInitialPhone?: string;
+  currentUser?: AuthUser | null;
+  onUserUpdated?: (user: AuthUser) => void;
+  onRequestLogin?: () => void;
+  onOpenAmbassadorPortal: () => void;
   onOrderCancelled: () => Promise<void> | void;
   onGiftRequestCreated: () => Promise<void> | void;
-  notify: (type: 'success' | 'error' | 'warning' | 'info', title: string, description?: string) => void;
+  notify: (
+    type: 'success' | 'error' | 'warning' | 'info',
+    title: string,
+    description?: string
+  ) => void;
 }
 
 export const CustomerView: React.FC<CustomerViewProps> = ({
   activeTab,
   onTabChange,
+  inspectedProductId,
+  onNavigateProduct,
   products,
+  vouchers,
   ambassadors,
+  b2aAnalytics,
   selectedAmbassador,
   onSelectAmbassador,
   loadingProducts,
@@ -45,119 +74,117 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
   onSortChange,
   cartItems,
   onAddToCart,
+  onOpenCart,
   lookupInitialPhone,
+  currentUser,
+  onUserUpdated,
+  onRequestLogin,
+  onOpenAmbassadorPortal,
   onOrderCancelled,
   onGiftRequestCreated,
   notify,
 }) => {
-  const [onlyAmbassadorCurated, setOnlyAmbassadorCurated] = useState(false);
+  const [onlyAmbassadorCurated, setOnlyAmbassadorCurated] = React.useState(false);
 
-  const scrollToCatalog = () => {
-    const el = document.getElementById('product-catalog');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  const inspectedProduct =
+    inspectedProductId !== null
+      ? products.find((p) => p.id === inspectedProductId) ?? null
+      : null;
+
+  const handleOpenProductDetail = (product: Product) => {
+    onNavigateProduct(product.id);
   };
+
+  if (inspectedProduct && (activeTab === 'store' || activeTab === 'products')) {
+    const cartQty =
+      cartItems.find((item) => item.productId === inspectedProduct.id)?.quantity ?? 0;
+    return (
+      <ProductDetailView
+        product={inspectedProduct}
+        allProducts={products}
+        vouchers={vouchers}
+        selectedAmbassador={selectedAmbassador}
+        cartQuantity={cartQty}
+        onBack={() => onNavigateProduct(null)}
+        onSelectProduct={handleOpenProductDetail}
+        onAddToCart={onAddToCart}
+        onBuyNow={(p, qty) => {
+          onAddToCart(p, qty);
+          onOpenCart?.();
+        }}
+        onOpenCart={onOpenCart}
+        notify={notify}
+      />
+    );
+  }
 
   return (
     <div className="space-y-8">
-      {/* Sub-navigation tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onTabChange('store')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              activeTab === 'store'
-                ? 'bg-emerald-900 text-white shadow-sm'
-                : 'bg-white text-slate-600 ring-1 ring-stone-200 hover:text-slate-900'
-            }`}
-          >
-            <Flower2 className="h-4 w-4" />
-            <span>Cửa hàng Sen</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onTabChange('ambassadors')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              activeTab === 'ambassadors'
-                ? 'bg-rose-600 text-white shadow-sm'
-                : 'bg-white text-slate-600 ring-1 ring-stone-200 hover:text-slate-900'
-            }`}
-          >
-            <Award className="h-4 w-4" />
-            <span>Góc Đại sứ ({ambassadors.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onTabChange('gift-service')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              activeTab === 'gift-service'
-                ? 'bg-emerald-900 text-white shadow-sm'
-                : 'bg-white text-slate-600 ring-1 ring-stone-200 hover:text-slate-900'
-            }`}
-          >
-            <Gift className="h-4 w-4" />
-            <span>Set Quà Thiết Kế Riêng</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onTabChange('lookup')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-              activeTab === 'lookup'
-                ? 'bg-emerald-900 text-white shadow-sm'
-                : 'bg-white text-slate-600 ring-1 ring-stone-200 hover:text-slate-900'
-            }`}
-          >
-            <PackageSearch className="h-4 w-4" />
-            <span>Tra cứu đơn hàng</span>
-          </button>
-        </div>
-      </div>
-
       {activeTab === 'store' && (
-        <div className="space-y-10">
-          <HeroBanner
-            onExploreClick={scrollToCatalog}
-            onGoToAmbassadors={() => onTabChange('ambassadors')}
-            onGoToGiftService={() => onTabChange('gift-service')}
-          />
-
-          <ProductCatalog
-            products={products}
-            loading={loadingProducts}
-            search={search}
-            onSearchChange={onSearchChange}
-            category={category}
-            onCategoryChange={onCategoryChange}
-            sort={sort}
-            onSortChange={onSortChange}
-            cartItems={cartItems}
-            onAddToCart={onAddToCart}
-            selectedAmbassador={selectedAmbassador}
-            onlyAmbassadorCurated={onlyAmbassadorCurated}
-            onToggleAmbassadorCurated={setOnlyAmbassadorCurated}
-            onClearAmbassador={() => {
-              onSelectAmbassador(null);
-              setOnlyAmbassadorCurated(false);
-            }}
-          />
-        </div>
+        <LotusDribbbleLanding
+          products={products}
+          vouchers={vouchers}
+          ambassadors={ambassadors}
+          b2aAnalytics={b2aAnalytics}
+          selectedAmbassador={selectedAmbassador}
+          onSelectAmbassador={onSelectAmbassador}
+          loadingProducts={loadingProducts}
+          search={search}
+          onSearchChange={onSearchChange}
+          category={category}
+          onCategoryChange={onCategoryChange}
+          sort={sort}
+          onSortChange={onSortChange}
+          cartItems={cartItems}
+          onAddToCart={onAddToCart}
+          onInspectProduct={handleOpenProductDetail}
+          onlyAmbassadorCurated={onlyAmbassadorCurated}
+          onToggleAmbassadorCurated={setOnlyAmbassadorCurated}
+          onNavigateTab={onTabChange}
+          onOpenAmbassadorPortal={onOpenAmbassadorPortal}
+        />
       )}
 
-      {activeTab === 'ambassadors' && (
-        <AmbassadorShowcase
-          ambassadors={ambassadors}
+      {activeTab === 'products' && (
+        <ProductsPage
           products={products}
+          vouchers={vouchers}
+          loading={loadingProducts}
+          search={search}
+          onSearchChange={onSearchChange}
+          category={category}
+          onCategoryChange={onCategoryChange}
+          sort={sort}
+          onSortChange={onSortChange}
+          cartItems={cartItems}
+          onAddToCart={onAddToCart}
+          onInspectProduct={handleOpenProductDetail}
+          onOpenCart={onOpenCart}
           selectedAmbassador={selectedAmbassador}
-          onSelectAmbassador={(amb, openCurated) => {
+          onlyAmbassadorCurated={onlyAmbassadorCurated}
+          onToggleAmbassadorCurated={setOnlyAmbassadorCurated}
+          onClearAmbassador={() => {
+            onSelectAmbassador(null);
+            setOnlyAmbassadorCurated(false);
+          }}
+          onNavigateTab={onTabChange}
+          notify={notify}
+        />
+      )}
+
+      {activeTab === 'ecosystem' && (
+        <EcosystemPage
+          viewerRole="customer"
+          products={products}
+          ambassadors={ambassadors}
+          vouchers={vouchers}
+          b2aAnalytics={b2aAnalytics}
+          selectedAmbassador={selectedAmbassador}
+          onSelectAmbassador={(amb, openProducts) => {
             onSelectAmbassador(amb);
-            if (openCurated) {
+            if (openProducts) {
               setOnlyAmbassadorCurated(true);
-              onTabChange('store');
+              onTabChange('products');
               notify(
                 'info',
                 `Đã kích hoạt Góc Đại sứ ${amb.code}`,
@@ -165,10 +192,67 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
               );
             }
           }}
-          onGoToGiftServiceWithAmbassador={(amb) => {
+          onNavigateTab={onTabChange}
+          onOpenAmbassadorPortal={onOpenAmbassadorPortal}
+          notify={notify}
+        />
+      )}
+
+      {activeTab === 'b2a-impact' && (
+        <B2AImpactPage
+          viewerRole="customer"
+          products={products}
+          ambassadors={ambassadors}
+          vouchers={vouchers}
+          b2aAnalytics={b2aAnalytics}
+          selectedAmbassador={selectedAmbassador}
+          onSelectAmbassador={(amb, openProducts) => {
             onSelectAmbassador(amb);
-            onTabChange('gift-service');
+            if (openProducts) {
+              setOnlyAmbassadorCurated(true);
+              onTabChange('products');
+              notify(
+                'info',
+                `Đã kích hoạt Góc Đại sứ ${amb.code}`,
+                `Giỏ hàng tự động áp dụng ưu đãi đối tác -${amb.partnerDiscountRate}% từ ${amb.name}.`
+              );
+            }
           }}
+          onJumpToCategory={(cat) => {
+            onCategoryChange(cat);
+            onTabChange('products');
+          }}
+          onNavigateTab={onTabChange}
+          onOpenAmbassadorPortal={onOpenAmbassadorPortal}
+          notify={notify}
+        />
+      )}
+
+      {activeTab === 'ambassadors' && (
+        <AmbassadorCustomerPage
+          viewerRole="customer"
+          ambassadors={ambassadors}
+          products={products}
+          vouchers={vouchers}
+          cart={cartItems}
+          selectedAmbassador={selectedAmbassador}
+          onSelectAmbassador={(amb, openStore) => {
+            onSelectAmbassador(amb);
+            if (openStore) {
+              setOnlyAmbassadorCurated(true);
+              onTabChange('products');
+              notify(
+                'info',
+                `Đã kích hoạt Góc Đại sứ ${amb.code}`,
+                `Giỏ hàng tự động áp dụng ưu đãi đối tác -${amb.partnerDiscountRate}% từ ${amb.name}.`
+              );
+            }
+          }}
+          onAddToCart={onAddToCart}
+          onInspectProduct={handleOpenProductDetail}
+          onNavigateTab={onTabChange}
+          onOpenAmbassadorPortal={onOpenAmbassadorPortal}
+          notify={notify}
         />
       )}
 
@@ -176,6 +260,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
         <CustomGiftRequestView
           ambassadors={ambassadors}
           selectedAmbassador={selectedAmbassador}
+          currentUser={currentUser ?? null}
           onRequestCreated={onGiftRequestCreated}
           notify={notify}
         />
@@ -184,7 +269,26 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
       {activeTab === 'lookup' && (
         <OrderLookup
           initialPhone={lookupInitialPhone}
+          currentUser={currentUser}
+          onRequestLogin={onRequestLogin}
           onOrderCancelled={onOrderCancelled}
+          notify={notify}
+        />
+      )}
+
+      {activeTab === 'profile' && (
+        <CustomerProfilePage
+          currentUser={currentUser ?? null}
+          onUserUpdated={onUserUpdated}
+          products={products}
+          vouchers={vouchers}
+          selectedAmbassador={selectedAmbassador}
+          cartItems={cartItems}
+          onRequestLogin={onRequestLogin}
+          onAddToCart={onAddToCart}
+          onOpenCart={onOpenCart}
+          onOrderCancelled={onOrderCancelled}
+          onNavigateTab={onTabChange}
           notify={notify}
         />
       )}

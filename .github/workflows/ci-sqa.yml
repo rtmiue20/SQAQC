@@ -2,9 +2,9 @@ name: CI - SQA/QC Build, Test & Security Audit
 
 on:
   push:
-    branches: [master, main, MinhTrieu, "fix/**", "feature/**"]
+    branches: [master, main, MinhTrieu, v2.0-production, "fix/**", "feature/**"]
   pull_request:
-    branches: [master, main, MinhTrieu]
+    branches: [master, main, MinhTrieu, v2.0-production]
   workflow_dispatch:
 
 permissions:
@@ -192,8 +192,7 @@ jobs:
           echo "$AMBASSADORS" | grep -q "AMB-UEHGREEN"
           echo "Smoke checks passed!"
 
-      - name: Run Postman Collection via Newman (Security / IDOR Audit)
-        continue-on-error: true
+      - name: Run Postman Collection via Newman (Security / IDOR Regression Gate)
         run: |
           npx --yes newman run docs/postman/LotusShop-AccessControl.postman_collection.json \
             --env-var baseUrl=http://localhost:8080 \

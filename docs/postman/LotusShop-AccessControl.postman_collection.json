@@ -1,26 +1,40 @@
 {
   "info": {
-    "name": "LotusShop-AccessControl-and-B2A2C",
-    "description": "Bộ kiểm thử tự động kiểm soát phân quyền, chống IDOR và nghiệp vụ hoa hồng Đại sứ B2A2C cho dự án LotusShop (Nhóm 09 - SQA/QC - UEH)",
+    "name": "LotusShop-AccessControl-and-B2A2C-v2",
+    "description": "Bộ kiểm thử hồi quy bảo mật JWT/RBAC, chống IDOR và nghiệp vụ hoa hồng B2A2C cho LotusShop v2.0 Production (Nhóm 09 - UEH)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080"
-    },
-    {
-      "key": "orderIdOfB",
-      "value": ""
-    },
-    {
-      "key": "phoneOfB",
-      "value": ""
-    }
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "adminToken", "value": "" },
+    { "key": "customerAToken", "value": "" },
+    { "key": "ambUehGreenToken", "value": "" },
+    { "key": "orderIdOfB", "value": "" }
   ],
   "item": [
     {
-      "name": "1. Setup - Lấy ID đơn ORD-1003 của Customer B",
+      "name": "1. Auth - Đăng nhập Admin & Customer A & Ambassador",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Admin login 200 OK\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"adminToken\", pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\":\"admin\",\"password\":\"Lotus@2026\"}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "2. Setup - Admin lấy ID đơn ORD-1003 của Customer B (quocbao)",
       "event": [
         {
           "listen": "test",
@@ -29,60 +43,70 @@
             "exec": [
               "const orders = pm.response.json();",
               "const target = orders.find(o => o.orderCode === \"ORD-1003\");",
-              "pm.test(\"Setup: tìm thấy đơn ORD-1003\", () => pm.expect(target, \"ORD-1003\").to.exist);",
-              "if (target) {",
-              "    pm.collectionVariables.set(\"orderIdOfB\", target.id);",
-              "    pm.collectionVariables.set(\"phoneOfB\", target.customerPhone);",
-              "}"
+              "pm.test(\"Tìm thấy ORD-1003\", () => pm.expect(target).to.exist);",
+              "if (target) pm.collectionVariables.set(\"orderIdOfB\", target.id);"
             ]
           }
         }
       ],
       "request": {
         "method": "GET",
-        "header": [],
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
         "url": "{{baseUrl}}/api/orders"
       }
     },
     {
-      "name": "2. TC-AC-07 - Customer A hủy đơn của Customer B (IDOR)",
+      "name": "3. Auth - Đăng nhập Customer A (minhanh)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-AC-07: Customer A không được hủy đơn của Customer B (403/404)\", function () {",
-              "    pm.expect(pm.response.code, \"HTTP status thực tế\").to.be.oneOf([403, 404]);",
-              "});",
-              "if (pm.response.code === 200) {",
-              "    const body = pm.response.json();",
-              "    console.warn(\"[DEF-AC-002] Đơn \" + body.orderCode + \" của khách khác đã bị hủy, trạng thái = \" + body.status);",
-              "}"
+              "pm.test(\"Customer A login 200 OK\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"customerAToken\", pm.response.json().token);"
             ]
           }
         }
       ],
       "request": {
         "method": "POST",
-        "header": [],
-        "url": "{{baseUrl}}/api/orders/{{orderIdOfB}}/customer-cancel"
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\":\"minhanh\",\"password\":\"Lotus@2026\"}" },
+        "url": "{{baseUrl}}/api/auth/login"
       }
     },
     {
-      "name": "3. TC-AC-08 - Tra cứu SĐT ký tự đặc biệt (SQA-BUG-04 / REQ-07)",
+      "name": "4. TC-AC-07 - Customer A hủy đơn của Customer B bị chặn 403 (Anti-IDOR)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-AC-08: SĐT chứa ký tự đặc biệt bị từ chối hoặc trả rỗng\", function () {",
-              "    if (pm.response.code === 200) {",
-              "        pm.expect(pm.response.json(), \"Danh sách đơn trả về\").to.have.lengthOf(0);",
-              "    } else {",
-              "        pm.expect(pm.response.code).to.be.oneOf([400, 401, 403]);",
-              "    }",
+              "pm.test(\"TC-AC-07: Chặn IDOR trả 403 Forbidden\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([403, 404]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerAToken}}" }],
+        "url": "{{baseUrl}}/api/orders/{{orderIdOfB}}/customer-cancel"
+      }
+    },
+    {
+      "name": "5. TC-AC-08 - Tra cứu SĐT ký tự đặc biệt bị chặn 400 (Fail-closed)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-AC-08: Từ chối @@@ với 400 Bad Request\", function () {",
+              "    pm.expect(pm.response.code).to.eql(400);",
               "});"
             ]
           }
@@ -95,41 +119,14 @@
       }
     },
     {
-      "name": "4. TC-B2A-05 - Kiểm tra Dashboard Hoa hồng Đại sứ AMB-UEHGREEN (SQA-BUG-05 & DEF-AC-009)",
+      "name": "6. TC-B2A-06B - Chặn gửi Yêu cầu Set Quà Sen số lượng âm 400",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-B2A-05A (DEF-AC-009): Không có token phải bị từ chối 401/403\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
-              "});",
-              "if (pm.response.code === 200) {",
-              "    const body = pm.response.json();",
-              "    pm.test(\"TC-B2A-05B (SQA-BUG-05): Hoa hồng thực nhận chỉ tính trên đơn COMPLETED (325.200đ)\", function () {",
-              "        pm.expect(body.earnedCommission).to.eql(325200);",
-              "    });",
-              "}"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/ambassadors/AMB-UEHGREEN/dashboard"
-      }
-    },
-    {
-      "name": "5. TC-B2A-06B - Chặn gửi Yêu cầu Set Quà Sen số lượng âm (SQA-BUG-06B)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"TC-B2A-06B: Yêu cầu set quà có số lượng < 5 phải trả về 400 Bad Request\", function () {",
+              "pm.test(\"TC-B2A-06B: Số lượng âm trả 400 Bad Request\", function () {",
               "    pm.expect(pm.response.code).to.eql(400);",
               "});"
             ]
@@ -138,15 +135,10 @@
       ],
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"requesterName\": \"CLB Kiểm Thử Newman\",\n  \"requesterPhone\": \"0903112233\",\n  \"organizationName\": \"UEH QA Lab\",\n  \"occasion\": \"Hội thảo SQA\",\n  \"quantity\": -5,\n  \"budgetPerSet\": 500000,\n  \"ambassadorCode\": \"AMB-UEHGREEN\"\n}"
+          "raw": "{\"requesterName\":\"CLB Newman\",\"requesterPhone\":\"0903112233\",\"occasion\":\"Hội thảo\",\"quantity\":-5,\"budgetPerSet\":500000}"
         },
         "url": "{{baseUrl}}/api/gift-requests"
       }

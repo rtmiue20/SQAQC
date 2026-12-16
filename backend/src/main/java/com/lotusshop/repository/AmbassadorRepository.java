@@ -10,5 +10,9 @@ public interface AmbassadorRepository extends JpaRepository<Ambassador, Long> {
 
     List<Ambassador> findByActiveTrueOrderByCodeAsc();
 
+    List<Ambassador> findAllByOrderByCodeAsc();
+
     Optional<Ambassador> findByCodeIgnoreCase(String code);
+
+    Optional<Ambassador> findByEmailIgnoreCase(String email);
 }

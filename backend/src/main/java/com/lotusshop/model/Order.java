@@ -27,7 +27,8 @@ import java.util.List;
                 @Index(name = "idx_orders_phone", columnList = "customer_phone"),
                 @Index(name = "idx_orders_status", columnList = "status"),
                 @Index(name = "idx_orders_created_at", columnList = "created_at"),
-                @Index(name = "idx_orders_ambassador", columnList = "ambassador_code")
+                @Index(name = "idx_orders_ambassador", columnList = "ambassador_code"),
+                @Index(name = "idx_orders_owner", columnList = "owner_username")
         }
 )
 public class Order {
@@ -72,6 +73,9 @@ public class Order {
 
     @Column(name = "commission_amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal commissionAmount = BigDecimal.ZERO;
+
+    @Column(name = "owner_username", length = 80)
+    private String ownerUsername;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -232,5 +236,13 @@ public class Order {
 
     public void setCommissionAmount(BigDecimal commissionAmount) {
         this.commissionAmount = commissionAmount;
+    }
+
+    public String getOwnerUsername() {
+        return ownerUsername;
+    }
+
+    public void setOwnerUsername(String ownerUsername) {
+        this.ownerUsername = ownerUsername;
     }
 }

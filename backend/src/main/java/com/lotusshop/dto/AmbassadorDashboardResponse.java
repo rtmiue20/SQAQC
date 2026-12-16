@@ -14,6 +14,7 @@ public record AmbassadorDashboardResponse(
         BigDecimal earnedCommission,
         BigDecimal pendingCommission,
         BigDecimal giftServiceCommission,
+        BigDecimal pendingGiftCommission,
         BigDecimal totalPayoutEligible,
         String tier,
         List<OrderResponse> referredOrders,

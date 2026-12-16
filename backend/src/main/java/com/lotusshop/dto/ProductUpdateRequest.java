@@ -15,7 +15,7 @@ public record ProductUpdateRequest(
         String category,
 
         @NotNull(message = "Giá bán không được để trống")
-        @DecimalMin(value = "1", message = "Giá bán phải lớn hơn 0")
+        @DecimalMin(value = "0.01", message = "Giá bán sản phẩm phải lớn hơn 0")
         BigDecimal price,
 
         @NotNull(message = "Số lượng tồn kho không được để trống")

@@ -22,6 +22,7 @@ public record OrderResponse(
         String ambassadorCode,
         String ambassadorName,
         BigDecimal commissionAmount,
+        String ownerUsername,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         List<OrderItemResponse> items
@@ -42,6 +43,7 @@ public record OrderResponse(
                 order.getAmbassadorCode(),
                 order.getAmbassadorName(),
                 order.getCommissionAmount() == null ? BigDecimal.ZERO : order.getCommissionAmount(),
+                order.getOwnerUsername(),
                 order.getCreatedAt(),
                 order.getUpdatedAt(),
                 order.getItems().stream().map(OrderItemResponse::from).toList()

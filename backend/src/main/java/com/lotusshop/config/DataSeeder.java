@@ -2,6 +2,7 @@ package com.lotusshop.config;
 
 import com.lotusshop.dto.SeedResetResponse;
 import com.lotusshop.model.Ambassador;
+import com.lotusshop.model.AppUser;
 import com.lotusshop.model.DiscountType;
 import com.lotusshop.model.GiftRequestStatus;
 import com.lotusshop.model.GiftSetRequest;
@@ -9,20 +10,27 @@ import com.lotusshop.model.Order;
 import com.lotusshop.model.OrderItem;
 import com.lotusshop.model.OrderStatus;
 import com.lotusshop.model.Product;
+import com.lotusshop.model.UserRole;
 import com.lotusshop.model.Voucher;
 import com.lotusshop.repository.AmbassadorRepository;
+import com.lotusshop.repository.AppUserRepository;
 import com.lotusshop.repository.GiftSetRequestRepository;
 import com.lotusshop.repository.OrderRepository;
 import com.lotusshop.repository.ProductRepository;
 import com.lotusshop.repository.VoucherRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 public class DataSeeder implements CommandLineRunner {
@@ -32,19 +40,25 @@ public class DataSeeder implements CommandLineRunner {
     private final OrderRepository orderRepository;
     private final AmbassadorRepository ambassadorRepository;
     private final GiftSetRequestRepository giftSetRequestRepository;
+    private final AppUserRepository appUserRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public DataSeeder(
             ProductRepository productRepository,
             VoucherRepository voucherRepository,
             OrderRepository orderRepository,
             AmbassadorRepository ambassadorRepository,
-            GiftSetRequestRepository giftSetRequestRepository
+            GiftSetRequestRepository giftSetRequestRepository,
+            AppUserRepository appUserRepository,
+            PasswordEncoder passwordEncoder
     ) {
         this.productRepository = productRepository;
         this.voucherRepository = voucherRepository;
         this.orderRepository = orderRepository;
         this.ambassadorRepository = ambassadorRepository;
         this.giftSetRequestRepository = giftSetRequestRepository;
+        this.appUserRepository = appUserRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -52,9 +66,21 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) {
         if (productRepository.count() == 0 && voucherRepository.count() == 0 && orderRepository.count() == 0) {
             seedInitialData();
-        } else if (ambassadorRepository.count() == 0) {
-            seedAmbassadorsAndGiftRequests();
+        } else {
+            if (appUserRepository.count() == 0) {
+                seedUsers();
+            }
+            if (ambassadorRepository.count() == 0) {
+                List<Product> existingProducts = productRepository.findAll().stream()
+                        .sorted(Comparator.comparing(Product::getId))
+                        .toList();
+                seedAmbassadors(existingProducts);
+                if (giftSetRequestRepository.count() == 0) {
+                    seedGiftRequests(LocalDateTime.now());
+                }
+            }
         }
+        normalizeExistingData();
     }
 
     @Transactional
@@ -64,18 +90,20 @@ public class DataSeeder implements CommandLineRunner {
         ambassadorRepository.deleteAll();
         productRepository.deleteAll();
         voucherRepository.deleteAll();
+        appUserRepository.deleteAll();
 
         giftSetRequestRepository.flush();
         orderRepository.flush();
         ambassadorRepository.flush();
         productRepository.flush();
         voucherRepository.flush();
+        appUserRepository.flush();
 
         seedInitialData();
 
         return new SeedResetResponse(
                 true,
-                "Đã khôi phục dữ liệu mẫu LotusShop B2A2C (8 sản phẩm Sen, 2 voucher, 3 Đại sứ, 4 đơn hàng, 2 yêu cầu set quà)",
+                "Đã khôi phục dữ liệu chuẩn LotusShop v2.0 (8 sản phẩm Sen, 2 voucher, 3 Đại sứ, 4 đơn hàng, 2 dự án set quà, 6 tài khoản)",
                 productRepository.count(),
                 voucherRepository.count(),
                 orderRepository.count(),
@@ -85,12 +113,18 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void seedInitialData() {
-        voucherRepository.saveAll(List.of(
-                new Voucher("UEH10", DiscountType.PERCENT, new BigDecimal("10"), new BigDecimal("50000"),
-                        new BigDecimal("200000"), "Ưu đãi sinh viên & cộng đồng UEH: Giảm 10% tối đa 50.000đ cho đơn từ 200.000đ", true),
-                new Voucher("FREESHIP", DiscountType.FIXED, new BigDecimal("30000"), new BigDecimal("30000"),
-                        BigDecimal.ZERO, "Miễn phí vận chuyển xanh 30.000đ cho mọi đơn hàng Sen", true)
-        ));
+        if (appUserRepository.count() == 0) {
+            seedUsers();
+        }
+
+        if (voucherRepository.count() == 0) {
+            voucherRepository.saveAll(List.of(
+                    new Voucher("UEH10", DiscountType.PERCENT, new BigDecimal("10"), new BigDecimal("50000"),
+                            new BigDecimal("200000"), "Ưu đãi sinh viên & cộng đồng UEH: Giảm 10% tối đa 50.000đ cho đơn từ 200.000đ", true),
+                    new Voucher("FREESHIP", DiscountType.FIXED, new BigDecimal("30000"), new BigDecimal("30000"),
+                            BigDecimal.ZERO, "Miễn phí vận chuyển xanh 30.000đ cho mọi đơn hàng Sen", true)
+            ));
+        }
 
         List<Product> products = productRepository.saveAll(List.of(
                 buildProduct("Trà Búp Sen Tây Hồ Thượng Hạng (Hộp Sơn Mài)", "Trà & Dưỡng sinh", "690000", 18,
@@ -119,83 +153,197 @@ public class DataSeeder implements CommandLineRunner {
                         "Set ly gốm men ngọc họa tiết lá sen kèm trà dưỡng sinh trong hộp tre đan thân thiện môi trường.")
         ));
 
-        List<Ambassador> ambassadors = seedAmbassadors();
-        Ambassador uehGreen = ambassadors.get(0);
-        Ambassador lotusLife = ambassadors.get(1);
+        List<Ambassador> ambassadors = ambassadorRepository.count() == 0
+                ? seedAmbassadors(products)
+                : ambassadorRepository.findAllByOrderByCodeAsc();
+        Ambassador uehGreen = ambassadors.stream()
+                .filter(a -> "AMB-UEHGREEN".equalsIgnoreCase(a.getCode()))
+                .findFirst().orElse(ambassadors.get(0));
+        Ambassador lotusLife = ambassadors.stream()
+                .filter(a -> "AMB-LOTUSLIFE".equalsIgnoreCase(a.getCode()))
+                .findFirst().orElse(ambassadors.get(Math.min(1, ambassadors.size() - 1)));
 
         LocalDateTime now = LocalDateTime.now();
 
-        Order o1 = buildOrder("ORD-1001", "Nguyễn Minh Anh", "0901234567",
+        Order o1 = buildOrder("ORD-1001", "Nguyễn Minh Anh", "0901234567", "minhanh",
                 "279 Nguyễn Tri Phương, P.5, Q.10, TP.HCM", OrderStatus.COMPLETED,
                 "FREESHIP", "30000", uehGreen, now.minusDays(3), now.minusDays(2),
                 List.of(toItem(products.get(6), 1), toItem(products.get(1), 1)));
 
-        Order o2 = buildOrder("ORD-1002", "Trần Gia Huy", "0912345678",
+        Order o2 = buildOrder("ORD-1002", "Trần Gia Huy", "0912345678", null,
                 "59C Nguyễn Đình Chiểu, Q.3, TP.HCM", OrderStatus.SHIPPING,
                 "UEH10", "50000", lotusLife, now.minusDays(2), now.minusDays(1),
                 List.of(toItem(products.get(0), 1), toItem(products.get(3), 1)));
 
-        Order o3 = buildOrder("ORD-1003", "Phạm Quốc Bảo", "0938112233",
+        Order o3 = buildOrder("ORD-1003", "Phạm Quốc Bảo", "0938112233", "quocbao",
                 "208 Nguyễn Hữu Cảnh, Q. Bình Thạnh, TP.HCM", OrderStatus.PENDING,
                 "FREESHIP", "30000", uehGreen, now.minusHours(2), now.minusHours(2),
                 List.of(toItem(products.get(2), 2), toItem(products.get(7), 1)));
 
-        Order o4 = buildOrder("ORD-1004", "Lê Thảo Vy", "0987654321",
+        Order o4 = buildOrder("ORD-1004", "Lê Thảo Vy", "0987654321", null,
                 "1A Hoàng Diệu, Q. Phú Nhuận, TP.HCM", OrderStatus.CANCELLED,
                 null, "0", uehGreen, now.minusDays(1), now.minusDays(1),
                 List.of(toItem(products.get(1), 1)));
 
         orderRepository.saveAll(List.of(o1, o2, o3, o4));
-        seedGiftRequests(now);
+        if (giftSetRequestRepository.count() == 0) {
+            seedGiftRequests(now);
+        }
     }
 
-    private void seedAmbassadorsAndGiftRequests() {
-        seedAmbassadors();
-        seedGiftRequests(LocalDateTime.now());
+    private void seedUsers() {
+        String defaultHash = passwordEncoder.encode("Lotus@2026");
+        AppUser admin = new AppUser("admin", defaultHash, "Quản trị viên LotusShop", UserRole.ADMIN, "0900000001", null);
+        admin.setEmail("admin@lotusshop.vn");
+        admin.setDefaultAddress("59C Nguyễn Đình Chiểu, Q.3, TP.HCM");
+
+        AppUser ueh = new AppUser("uehgreen", defaultHash, "CLB Môi Trường Xanh UEH", UserRole.AMBASSADOR, "0905556666", "AMB-UEHGREEN");
+        ueh.setEmail("uehgreen.club@st.ueh.edu.vn");
+        ueh.setDefaultAddress("279 Nguyễn Tri Phương, P.5, Q.10, TP.HCM");
+
+        AppUser thaolien = new AppUser("thaolien", defaultHash, "KOC Thảo Liên – Sống Thuần Tự Nhiên", UserRole.AMBASSADOR, "0918889999", "AMB-LOTUSLIFE");
+        thaolien.setEmail("thaolien.lotus@gmail.com");
+
+        AppUser minhkhoa = new AppUser("minhkhoa", defaultHash, "Trần Minh Khoa – Đại Sứ Quà Tặng Doanh Nghiệp", UserRole.AMBASSADOR, "0934445555", "AMB-SENVIET");
+        minhkhoa.setEmail("minhkhoa.b2a@lotusshop.vn");
+
+        AppUser minhanh = new AppUser("minhanh", defaultHash, "Nguyễn Minh Anh", UserRole.CUSTOMER, "0901234567", null);
+        minhanh.setEmail("minhanh@lotusshop.vn");
+        minhanh.setDefaultAddress("279 Nguyễn Tri Phương, P.5, Q.10, TP.HCM");
+
+        AppUser quocbao = new AppUser("quocbao", defaultHash, "Phạm Quốc Bảo", UserRole.CUSTOMER, "0938112233", null);
+        quocbao.setEmail("quocbao@lotusshop.vn");
+        quocbao.setDefaultAddress("208 Nguyễn Hữu Cảnh, Q. Bình Thạnh, TP.HCM");
+
+        appUserRepository.saveAll(List.of(admin, ueh, thaolien, minhkhoa, minhanh, quocbao));
     }
 
-    private List<Ambassador> seedAmbassadors() {
-        return ambassadorRepository.saveAll(List.of(
-                new Ambassador(
-                        "AMB-UEHGREEN",
-                        "CLB Môi Trường Xanh UEH",
-                        "Đại sứ CLB Sinh viên UEH",
-                        "0905556666",
-                        "uehgreen.club@st.ueh.edu.vn",
-                        "Lan tỏa lối sống xanh bền vững tại giảng đường UEH; trích quỹ hoa hồng tài trợ chiến dịch Trồng Sen & Giảm Nhựa.",
-                        "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=400&q=80",
-                        new BigDecimal("12.00"),
-                        new BigDecimal("5.00"),
-                        "0,2,6,7",
-                        true
-                ),
-                new Ambassador(
-                        "AMB-LOTUSLIFE",
-                        "KOC Thảo Liên – Sống Thuần Tự Nhiên",
-                        "KOC Hương Trị Liệu & Thiền Trà",
-                        "0918889999",
-                        "thaolien.lotus@gmail.com",
-                        "Review & tuyển chọn các dòng trà dưỡng sinh, nến sáp đậu nành và tinh dầu liên hoa cho góc làm việc an tĩnh.",
-                        "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80",
-                        new BigDecimal("15.00"),
-                        new BigDecimal("5.00"),
-                        "0,1,3,4",
-                        true
-                ),
-                new Ambassador(
-                        "AMB-SENVIET",
-                        "Trần Minh Khoa – Đại Sứ Quà Tặng Doanh Nghiệp",
-                        "Đại sứ Kết nối Đối tác & Cựu SV",
-                        "0934445555",
-                        "minhkhoa.b2a@lotusshop.vn",
-                        "Tư vấn giải pháp thương mại hóa set quà tặng Sen khắc logo riêng cho hội thảo khoa, sự kiện CLB và doanh nghiệp.",
-                        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
-                        new BigDecimal("10.00"),
-                        new BigDecimal("5.00"),
-                        "0,6,7",
-                        true
-                )
-        ));
+    private List<Ambassador> seedAmbassadors(List<Product> products) {
+        Ambassador a1 = new Ambassador(
+                "AMB-UEHGREEN",
+                "CLB Môi Trường Xanh UEH",
+                "Đại sứ CLB Sinh viên UEH",
+                "0905556666",
+                "uehgreen.club@st.ueh.edu.vn",
+                "Lan tỏa lối sống xanh bền vững tại giảng đường UEH; trích quỹ hoa hồng tài trợ chiến dịch Trồng Sen & Giảm Nhựa.",
+                "/images/ambassadors/amb-uehgreen.jpg",
+                new BigDecimal("12.00"),
+                new BigDecimal("5.00"),
+                "0,2,6,7",
+                true
+        );
+        a1.setCuratedProductIds(resolveIdsFromIndexes(products, "0,2,6,7"));
+
+        Ambassador a2 = new Ambassador(
+                "AMB-LOTUSLIFE",
+                "KOC Thảo Liên – Sống Thuần Tự Nhiên",
+                "KOC Hương Trị Liệu & Thiền Trà",
+                "0918889999",
+                "thaolien.lotus@gmail.com",
+                "Review & tuyển chọn các dòng trà dưỡng sinh, nến sáp đậu nành và tinh dầu liên hoa cho góc làm việc an tĩnh.",
+                "/images/ambassadors/amb-lotuslife.jpg",
+                new BigDecimal("15.00"),
+                new BigDecimal("5.00"),
+                "0,1,3,4",
+                true
+        );
+        a2.setCuratedProductIds(resolveIdsFromIndexes(products, "0,1,3,4"));
+
+        Ambassador a3 = new Ambassador(
+                "AMB-SENVIET",
+                "Trần Minh Khoa – Đại Sứ Quà Tặng Doanh Nghiệp",
+                "Đại sứ Kết nối Đối tác & Cựu SV",
+                "0934445555",
+                "minhkhoa.b2a@lotusshop.vn",
+                "Tư vấn giải pháp thương mại hóa set quà tặng Sen khắc logo riêng cho hội thảo khoa, sự kiện CLB và doanh nghiệp.",
+                "/images/ambassadors/amb-senviet.jpg",
+                new BigDecimal("10.00"),
+                new BigDecimal("5.00"),
+                "0,6,7",
+                true
+        );
+        a3.setCuratedProductIds(resolveIdsFromIndexes(products, "0,6,7"));
+
+        return ambassadorRepository.saveAll(List.of(a1, a2, a3));
+    }
+
+    private void normalizeExistingData() {
+        Map<String, String> defaultEmails = Map.of(
+                "admin", "admin@lotusshop.vn",
+                "uehgreen", "uehgreen.club@st.ueh.edu.vn",
+                "thaolien", "thaolien.lotus@gmail.com",
+                "minhkhoa", "minhkhoa.b2a@lotusshop.vn",
+                "minhanh", "minhanh@lotusshop.vn",
+                "quocbao", "quocbao@lotusshop.vn"
+        );
+        Map<String, String> defaultAddresses = Map.of(
+                "admin", "59C Nguyễn Đình Chiểu, Q.3, TP.HCM",
+                "uehgreen", "279 Nguyễn Tri Phương, P.5, Q.10, TP.HCM",
+                "minhanh", "279 Nguyễn Tri Phương, P.5, Q.10, TP.HCM",
+                "quocbao", "208 Nguyễn Hữu Cảnh, Q. Bình Thạnh, TP.HCM"
+        );
+        for (AppUser u : appUserRepository.findAll()) {
+            boolean dirty = false;
+            String uname = u.getUsername().toLowerCase();
+            if (u.getEmail() == null || u.getEmail().isBlank()) {
+                u.setEmail(defaultEmails.getOrDefault(uname, uname + "@lotusshop.vn"));
+                dirty = true;
+            }
+            if ((u.getDefaultAddress() == null || u.getDefaultAddress().isBlank())
+                    && defaultAddresses.containsKey(uname)) {
+                u.setDefaultAddress(defaultAddresses.get(uname));
+                dirty = true;
+            }
+            if ("minhkhoa".equals(uname) && "Trần Minh Khoa – Đại Sứ Quà Tặng".equals(u.getFullName())) {
+                u.setFullName("Trần Minh Khoa – Đại Sứ Quà Tặng Doanh Nghiệp");
+                dirty = true;
+            }
+            if (dirty) {
+                appUserRepository.save(u);
+            }
+        }
+
+        List<Product> sortedProducts = productRepository.findAll().stream()
+                .sorted(Comparator.comparing(Product::getId))
+                .toList();
+        for (Ambassador amb : ambassadorRepository.findAll()) {
+            boolean dirty = false;
+            if (amb.getCuratedProductIds() == null && amb.getCuratedProductIndexes() != null) {
+                amb.setCuratedProductIds(resolveIdsFromIndexes(sortedProducts, amb.getCuratedProductIndexes()));
+                dirty = true;
+            }
+            String avatar = amb.getAvatarUrl() == null ? "" : amb.getAvatarUrl();
+            if ("AMB-UEHGREEN".equalsIgnoreCase(amb.getCode()) && avatar.contains("photo-1529156069898-49953e39b3ac")) {
+                amb.setAvatarUrl("/images/ambassadors/amb-uehgreen.jpg");
+                dirty = true;
+            } else if ("AMB-LOTUSLIFE".equalsIgnoreCase(amb.getCode()) && avatar.contains("photo-1544005313-94ddf0286df2")) {
+                amb.setAvatarUrl("/images/ambassadors/amb-lotuslife.jpg");
+                dirty = true;
+            } else if ("AMB-SENVIET".equalsIgnoreCase(amb.getCode()) && avatar.contains("photo-1507003211169-0a1dd7228f2d")) {
+                amb.setAvatarUrl("/images/ambassadors/amb-senviet.jpg");
+                dirty = true;
+            }
+            if (dirty) {
+                ambassadorRepository.save(amb);
+            }
+        }
+    }
+
+    private String resolveIdsFromIndexes(List<Product> sortedProducts, String indexesCsv) {
+        if (sortedProducts.isEmpty() || indexesCsv == null || indexesCsv.isBlank()) {
+            return "";
+        }
+        List<String> ids = new ArrayList<>();
+        for (String token : indexesCsv.split(",")) {
+            try {
+                int idx = Integer.parseInt(token.trim());
+                if (idx >= 0 && idx < sortedProducts.size()) {
+                    ids.add(String.valueOf(sortedProducts.get(idx).getId()));
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return String.join(",", ids);
     }
 
     private void seedGiftRequests(LocalDateTime now) {
@@ -252,7 +400,7 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private Order buildOrder(
-            String orderCode, String customerName, String phone, String address,
+            String orderCode, String customerName, String phone, String ownerUsername, String address,
             OrderStatus status, String voucherCode, String discountAmount, Ambassador ambassador,
             LocalDateTime createdAt, LocalDateTime updatedAt, List<OrderItem> items
     ) {
@@ -260,24 +408,31 @@ public class DataSeeder implements CommandLineRunner {
                 .map(OrderItem::getLineTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal discount = new BigDecimal(discountAmount);
+        BigDecimal finalTotal = subtotal.subtract(discount).max(BigDecimal.ZERO);
 
         Order order = new Order();
         order.setOrderCode(orderCode);
         order.setCustomerName(customerName);
         order.setCustomerPhone(phone);
+        order.setOwnerUsername(ownerUsername);
         order.setCustomerAddress(address);
         order.setStatus(status);
         order.setSubtotal(subtotal);
         order.setVoucherCode(voucherCode);
         order.setDiscountAmount(discount);
-        order.setFinalTotal(subtotal.subtract(discount).max(BigDecimal.ZERO));
+        order.setFinalTotal(finalTotal);
         if (ambassador != null) {
             order.setAmbassadorCode(ambassador.getCode());
             order.setAmbassadorName(ambassador.getName());
-            order.setCommissionAmount(
-                    subtotal.multiply(ambassador.getCommissionRate())
-                            .divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP)
-            );
+            // [FIX SQA-BUG-05] CANCELLED orders earn 0 commission; active/completed orders compute on finalTotal
+            if (status == OrderStatus.CANCELLED) {
+                order.setCommissionAmount(BigDecimal.ZERO);
+            } else {
+                order.setCommissionAmount(
+                        finalTotal.multiply(ambassador.getCommissionRate())
+                                .divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP)
+                );
+            }
         }
         order.setCreatedAt(createdAt);
         order.setUpdatedAt(updatedAt);

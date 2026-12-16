@@ -1,18 +1,34 @@
 <!doctype html>
 <html lang="vi">
-  <head>
+
+<head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LOTUS SHOP – Hệ sinh thái Thương mại Sen &amp; Thiên nhiên (B2A2C)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Lotus Shop – Hệ Sinh Thái Thương Mại Sen &amp; Đại Sứ B2A2C</title>
+    <link rel="icon" type="image/svg+xml" href="/images/lotus-favicon.svg?v=6"/>
+    <link rel="apple-touch-icon" href="/images/lotus-favicon.svg?v=6"/>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body class="bg-stone-50 text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('lotus_shop_theme_v1') || 'system';
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = saved === 'dark' || (saved === 'system' && prefersDark);
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+</head>
+
+<body class="antialiased selection:bg-[#fcd5e6] selection:text-[#14121a]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-  </body>
+</body>
+
 </html>

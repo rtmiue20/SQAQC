@@ -10,10 +10,11 @@
 ## 1. Mục tiêu & Chiến lược Kiểm thử Hai Giai đoạn
 
 Để tối ưu nguồn lực và đảm bảo minh chứng định lượng cho quy trình Đảm bảo & Kiểm soát Chất lượng Phần mềm:
-1. **Giai đoạn 1 – Kiểm thử trên bản Cài cắm Lỗi (`Release v1.0 Beta`, nhánh `MinhTrieu`)**:
-   - Đánh giá khả năng phát hiện lỗi (**Defect Detection Percentage – DDP**) của bộ Test Cases, phân tích tĩnh và cổng CI/CD trên **6 lỗi nghiệp vụ cài cắm (`SQA-BUG-01..06`)** và **10 lỗ hổng phân quyền/bảo mật (`DEF-AC-001..010`)**.
-2. **Giai đoạn 2 – Kiểm thử Xác nhận & Hồi quy trên bản Thương mại (`Release v2.0 Production`, nhánh `v2.0-production`)**:
-   - Áp dụng toàn bộ bản vá nghiệp vụ B2A2C + kiến trúc **Spring Security 6 + JWT + RBAC 4 vai trò**, chạy lại toàn bộ JUnit MockMvc & Postman/Newman đạt **100% Pass, 0 lỗi hồi quy**.
+1. **Giai đoạn 1 – Kiểm thử trên phiên bản nền sơ khởi (`Release v1.0 Beta`, nhánh `master`, Tag `v1.0.0-beta`, commit `529b622`)**:
+   - Thực thi kiểm định đa tầng (phân tích tĩnh CFG/McCabe, kiểm thử hộp đen EP/BVA, đối chiếu OWASP API Top 10:2023, JUnit/Newman) nhằm phát hiện và ghi nhận các khiếm khuyết tồn đọng ban đầu (**6 lỗi nghiệp vụ `SQA-BUG-01..06`** và **10 lỗ hổng phân quyền/bảo mật `DEF-AC-001..010`**).
+2. **Giai đoạn 2 – Kiểm thử Xác nhận (Retest) & Hồi quy trên phiên bản cải tiến (`Release v2.0`, nhánh `v2.0-production`, Tag `v2.0.0` `da3cfc4` → HEAD `c9c8994`)**:
+   - Áp dụng toàn bộ bản vá nghiệp vụ B2A2C + kiến trúc **Spring Security 6 + JWT + RBAC 4 vai trò**, xác nhận đóng **16/16 khiếm khuyết đã ghi nhận (Defect Closure Rate = 100%)** và chạy lại toàn bộ JUnit MockMvc (23/23 tại v2.0; 27/27 tại HEAD) & Postman/Newman (6/6) đạt **100% Pass trên tập kịch bản thực thi**.
+   - *Lưu ý phương pháp luận (Cập nhật Vòng 2):* Do hệ thống chưa vận hành thương mại thực tế sau phát hành, nhóm không công bố `DDP = 100%` cho toàn phần mềm mà công bố **Defect Closure Rate = 100% (16/16)**. Trong 86 kịch bản Master Test Suite có 57 kịch bản thủ công + 23 phương thức JUnit (68 HTTP calls, >105 assertions; mở rộng 27 tại HEAD) + 6 bước Newman; trên 32 API Endpoints có 22/32 API kiểm thử đầy đủ và 10/32 API kiểm thử một phần (Smoke/Manual). Phiên Inspection TPR đạt 15/15 tiêu chí Checklist và đóng 14/14 khiếm khuyết `F01–F14`.
 
 ---
 

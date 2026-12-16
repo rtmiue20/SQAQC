@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <!-- Xanh ngọc -> Xanh trời -> Hồng sen ombre -->
+    <linearGradient id="lotusOmbre" x1="16" y1="16" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="38%" stop-color="#38bdf8"/>
+      <stop offset="72%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#ff559d"/>
+    </linearGradient>
+    <linearGradient id="centerPetalOmbre" x1="64" y1="10" x2="64" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="48%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#ff559d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Cánh sen giữa thanh thoát -->
+  <path
+    d="M64 10C75 26 80 42 78 58C75 68 69 76 64 81C59 76 53 68 50 58C48 42 53 26 64 10Z"
+    fill="url(#centerPetalOmbre)"
+  />
+  <!-- Gân sáng nhỏ tạo chiều sâu riêng -->
+  <path
+    d="M64 25V66"
+    stroke="#ffffff"
+    stroke-opacity="0.55"
+    stroke-width="2.6"
+    stroke-linecap="round"
+  />
+
+  <!-- Cánh sen trái -->
+  <path
+    d="M20 38C40 40 54 54 59 75C61 84 62 93 61 102C43 96 29 84 22 67C18 57 18 47 20 38Z"
+    fill="url(#lotusOmbre)"
+  />
+
+  <!-- Cánh sen phải -->
+  <path
+    d="M108 38C88 40 74 54 69 75C67 84 66 93 67 102C85 96 99 84 106 67C110 57 110 47 108 38Z"
+    fill="url(#lotusOmbre)"
+  />
+
+  <!-- Chi tiết nhỏ giọt sương / đài sen dưới chân tạo điểm nhấn riêng -->
+  <path
+    d="M64 104C68 109 69.5 113.5 64 119C58.5 113.5 60 109 64 104Z"
+    fill="url(#lotusOmbre)"
+  />
+</svg>

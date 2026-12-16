@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 112" fill="none">
+  <defs>
+    <linearGradient id="wordmarkTextGrad" x1="0" y1="18" x2="420" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191336"/>
+      <stop offset="55%" stop-color="#311c6b"/>
+      <stop offset="100%" stop-color="#5e27f7"/>
+    </linearGradient>
+    <linearGradient id="lotusOmbreWM" x1="226" y1="14" x2="320" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="38%" stop-color="#38bdf8"/>
+      <stop offset="72%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#ff559d"/>
+    </linearGradient>
+    <linearGradient id="centerPetalWM" x1="274" y1="8" x2="274" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="48%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#ff559d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- L (bo góc chân thanh lịch) -->
+  <path
+    d="M18 28H31V82H62C64.2 82 66 83.8 66 86V94H26C21.6 94 18 90.4 18 86V28Z"
+    fill="url(#wordmarkTextGrad)"
+  />
+
+  <!-- O (vòng tròn cân đối) -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M112 26C91.6 26 76 41.2 76 61C76 80.8 91.6 96 112 96C132.4 96 148 80.8 148 61C148 41.2 132.4 26 112 26ZM112 38C98.8 38 89 48 89 61C89 74 98.8 84 112 84C125.2 84 135 74 135 61C135 48 125.2 38 112 38Z"
+    fill="url(#wordmarkTextGrad)"
+  />
+
+  <!-- T (đầu ngang bo nhẹ kiểu cánh lá) -->
+  <path
+    d="M158 28H220C220 35.2 214.2 40 207 40H195.5V94H182.5V40H170C163.4 40 158 34.6 158 28Z"
+    fill="url(#wordmarkTextGrad)"
+  />
+
+  <!-- Bông sen xanh-hồng ombre thay chữ U + giọt sương nhỏ -->
+  <g>
+    <path
+      d="M274 8C284 22 288 36 286.5 50C284 59 278.5 66 274 70.5C269.5 66 264 59 261.5 50C260 36 264 22 274 8Z"
+      fill="url(#centerPetalWM)"
+    />
+    <path
+      d="M274 21V57"
+      stroke="#ffffff"
+      stroke-opacity="0.6"
+      stroke-width="2.2"
+      stroke-linecap="round"
+    />
+    <path
+      d="M235 33C253 35 265 47 269.5 65.5C271.2 73 272 81 271.2 89C255 83.5 243 73 236.8 58C233.2 49.5 233.2 41 235 33Z"
+      fill="url(#lotusOmbreWM)"
+    />
+    <path
+      d="M313 33C295 35 283 47 278.5 65.5C276.8 73 276 81 276.8 89C293 83.5 305 73 311.2 58C314.8 49.5 314.8 41 313 33Z"
+      fill="url(#lotusOmbreWM)"
+    />
+    <path
+      d="M274 91.5C277.2 95.5 278.2 99 274 103.5C269.8 99 270.8 95.5 274 91.5Z"
+      fill="url(#lotusOmbreWM)"
+    />
+  </g>
+
+  <!-- S (mềm mại đồng bộ) -->
+  <path
+    d="M366 39.5C361.5 37.5 356.5 36.5 351.8 36.5C343.8 36.5 339.2 39.8 339.2 44.8C339.2 50.6 346 52.8 355 55.2C367.5 58.6 376.5 63.8 376.5 76C376.5 88.8 365.5 96.5 350.2 96.5C341.2 96.5 333 93.8 327 89.2L332.8 78.6C338 82.4 344.2 84.8 350.5 84.8C358.8 84.8 363.5 81.4 363.5 76.2C363.5 70.4 357 67.8 347.5 65.2C335.2 61.8 326.5 56.6 326.5 45.2C326.5 33.4 337 25.5 352 25.5C359.5 25.5 366.8 27.4 372.2 30.6L366 39.5Z"
+    fill="url(#wordmarkTextGrad)"
+  />
+</svg>

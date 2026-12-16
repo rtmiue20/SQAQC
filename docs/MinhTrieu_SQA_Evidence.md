@@ -35,7 +35,7 @@
 | # | Tiêu chí đánh giá | v0.1 | v1.0 (Sau sửa) | Ghi chú rà soát của Minh Triều |
 |---|---|---|---|---|
 | 1 | Có định danh, phiên bản, đồng bộ tên dự án LotusShop nhất quán | K | Đ | Bản cũ lẫn tên Aura Store và LotusShop (`F11`) – đã đồng bộ 100% sang LotusShop B2A2C |
-| 2 | Mục tiêu kiểm thử rõ ràng, gắn với mục tiêu chất lượng & bảo mật | Đ | Đ | Xác định rõ mục tiêu phát hiện lỗi nghiệp vụ cài cắm & lỗ hổng phân quyền |
+| 2 | Mục tiêu kiểm thử rõ ràng, gắn với mục tiêu chất lượng & bảo mật | Đ | Đ | Xác định rõ mục tiêu phát hiện lỗi nghiệp vụ B2A2C & lỗ hổng phân quyền/bảo mật trên v1.0 Beta |
 | 3 | Nêu rõ phạm vi cần kiểm thử (In-Scope) và ngoài phạm vi (Out-of-Scope) | K | Đ | v0.1 thiếu mục Ngoài phạm vi (cổng thanh toán ngân hàng thật, vận chuyển bên thứ 3) (`F01`) |
 | 4 | Hạng mục kiểm thử bao phủ 100% yêu cầu gồm cả B2A2C Đại sứ & Set Quà | K | Đ | v0.1 bỏ sót nhóm yêu cầu phân quyền, hoa hồng Đại sứ & dịch vụ Set Quà (`F01`) |
 | 5 | Có ma trận truy vết hai chiều (Requirements ↔ Test Cases ↔ Defects) | K | Đ | Đã bổ sung RTM hai chiều phủ kín `REQ-01`..`REQ-18` (`F08`) |
@@ -111,9 +111,12 @@
 
 | Chỉ số đo lường (SQA Metrics) | Công thức tính | Bản dự thảo (v0.1) | Bản kiểm thử SQA (v1.0 Beta) | Bản hoàn chỉnh (v2.0 Production) |
 |---|---|---|---|---|
-| **Độ bao phủ yêu cầu (RTM Coverage)** | Số REQ có TC / Tổng REQ | 44.4% (8/18) | **100% (18/18)** | **100% (18/18)** |
-| **Mức tuân thủ Checklist Test Plan** | Số tiêu chí Đạt / 15 | 26.7% (4/15) | **100% (15/15)** | **100% (15/15)** |
-| **Lỗi nghiệp vụ cài cắm được phát hiện** | Bugs detected / Total seeded | — | **6/6 (`SQA-BUG-01..06` – DDP 100%)** | **0 lỗi mở (Đã vá 6/6)** |
-| **Lỗ hổng phân quyền/bảo mật phát hiện** | Security defects detected | — | **10/10 (`DEF-AC-001..010`)** | **0 lỗi mở (Đã vá 10/10)** |
+| **Độ bao phủ yêu cầu (RTM Coverage)** | Số REQ có TC / Tổng REQ | 44.4% (8/18) | **100% (18/18 v1.0; 20/20 v2.0)** | **100% (20/20 REQ)** |
+| **Mức tuân thủ Checklist Test Plan** | Số tiêu chí Đạt / 15 | 26.7% (4/15) | **100% (15/15 tiêu chí; đóng 14/14 F01–F14)** | **100% (15/15 tiêu chí)** |
+| **Xác nhận khắc phục lỗi nghiệp vụ** | Defect Closure Rate (Đã đóng / Đã ghi nhận) | — | **Phát hiện 6 lỗi (`SQA-BUG-01..06`)** | **100% CLOSED (6/6 đóng, 0 lỗi mở)** |
+| **Xác nhận khắc phục lỗ hổng bảo mật** | Security defects closed / logged | — | **Phát hiện 10 lỗi (`DEF-AC-001..010`)** | **100% CLOSED (10/10 đóng, 0 lỗi mở)** |
 | **Độ phức tạp McCabe hàm `lookupByPhone`** | $V(G) = e - n + 2$ | — | $V(G) = 4$ (3/4 nhánh lộ dữ liệu) | **$V(G) = 1$ (0 nhánh lộ dữ liệu)** |
-| **Tỷ lệ Pass bộ Test Bảo mật & Nghiệp vụ** | Passed TCs / Total Automated TCs | — | Phát hiện đúng 100% lỗi cài cắm | **100% Pass (0 Regression)** |
+| **Tỷ lệ Pass bộ Test Tự động (Pass Rate)** | Passed TCs / Total Executed Automated TCs | — | Xác nhận tái hiện lỗi nền v1.0 Beta | **100% Pass (23/23 v2.0; 27/27 HEAD; 6/6 Newman)** |
+| **Hiệu năng phản hồi API (H2 đơn luồng)** | Đo thực nghiệm N=20/API trên 8 endpoints | — | Chưa chuẩn hóa đo đạc | **Avg = 27.8 ms (≤ 300ms); Max = 91.6 ms (≤ 500ms)** |
+
+> **Lưu ý hiệu đính Vòng 2:** Do hệ thống chưa vận hành thương mại thực tế sau phát hành, nhóm công bố **Defect Closure Rate = 100% (16/16 lỗi đã ghi nhận)** và không khẳng định `DDP = 100%` cho toàn phần mềm. Điểm đánh giá theo khung ISO/IEC 25010:2011 (`2,58 → 4,59/5,0`, tăng `+78,16%` chưa làm tròn / `+77,9%` làm tròn) là mô hình tự đánh giá nội bộ theo Rubric của nhóm, không phải chứng nhận ISO chính thức.

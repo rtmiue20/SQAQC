@@ -11,5 +11,9 @@ public interface GiftSetRequestRepository extends JpaRepository<GiftSetRequest, 
 
     List<GiftSetRequest> findByAmbassadorCodeIgnoreCaseOrderByCreatedAtDesc(String ambassadorCode);
 
+    List<GiftSetRequest> findByOwnerUsernameOrderByCreatedAtDesc(String ownerUsername);
+
+    List<GiftSetRequest> findByRequesterPhoneOrderByCreatedAtDesc(String requesterPhone);
+
     boolean existsByRequestCode(String requestCode);
 }

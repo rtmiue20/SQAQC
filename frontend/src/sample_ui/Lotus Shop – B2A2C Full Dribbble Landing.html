@@ -1,0 +1,2882 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <title>Lotus Shop – Hệ Sinh Thái Thương Mại Sen & Đại Sứ B2A2C (Sample UI)</title>
+    <meta name="description"
+          content="UI mẫu Landing Page cho Lotus Shop (B2A2C) lấy cảm hứng trọn vẹn từ thiết kế Outcrowd (Dribbble #26366091) với đầy đủ 8 phân đoạn, đồ họa 3D, biểu đồ thời gian thực và hiệu ứng cuộn mượt mà.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --stage-bg: #dfe0e5;
+            --card-bg: #ffffff;
+            --panel-bg: #f7f7f9;
+            --panel-inner: #ffffff;
+            --ink: #14121a;
+            --ink-soft: #3a3745;
+            --mute: #6f6d78;
+            --line-border: #ecebf0;
+            --nav-pill: #f5f5f7;
+            --btn-dark: #0d0b14;
+            --btn-dark-ink: #ffffff;
+
+            /* Outcrowd Dribbble Signature Palette */
+            --violet: #5e27f7;
+            --violet-deep: #3d12c6;
+            --violet-mid: #4c1ae1;
+            --periwinkle: #6976f0;
+            --pink: #ff6bab;
+            --pink-deep: #ff559d;
+            --pink-soft-1: #fcd5e6;
+            --pink-soft-2: #f8a7cb;
+            --yellow: #ffce2b;
+            --yellow-soft: #f6e79c;
+            --orange: #fa7921;
+
+            --radius-stage: 34px;
+            --radius-panel: 28px;
+            --radius-card: 22px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--stage-bg);
+        }
+
+        body {
+            font-family: 'Outfit', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--ink);
+            background: var(--stage-bg);
+            min-height: 100vh;
+            padding: clamp(10px, 2.4vw, 32px);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Main White Rounded Canvas Stage (matching Dribbble video frame) */
+        .stage-card {
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: var(--radius-stage);
+            box-shadow: 0 24px 70px rgba(17, 14, 32, 0.07);
+            position: relative;
+            overflow: clip;
+            padding-bottom: clamp(28px, 4vw, 48px);
+        }
+
+        /* ==================== STICKY TOP NAVBAR ==================== */
+        .topbar-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            padding: clamp(16px, 2.4vw, 28px) clamp(20px, 4.5vw, 56px);
+            transition: background 0.35s ease, backdrop-filter 0.35s ease;
+        }
+
+        .topbar-wrap.scrolled-light {
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+        }
+
+        .topbar-wrap.on-purple {
+            background: transparent;
+        }
+
+        nav.topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--ink);
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(26px, 2.6vw, 34px);
+            font-weight: 600;
+            letter-spacing: -1.4px;
+            line-height: 1;
+            transition: color 0.3s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        .brand-logo .petal-o {
+            position: relative;
+            display: inline-block;
+        }
+
+        .brand-logo .petal-o::after {
+            content: '';
+            position: absolute;
+            left: 1px;
+            right: 1px;
+            bottom: -3px;
+            height: 3px;
+            border-radius: 99px;
+            background: currentColor;
+        }
+
+        .topbar-wrap.on-purple .brand-logo {
+            color: var(--pink);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--nav-pill);
+            padding: 6px;
+            border-radius: 14px;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .topbar-wrap.on-purple .nav-links {
+            background: #ffffff;
+            box-shadow: 0 10px 28px rgba(18, 8, 64, 0.18);
+        }
+
+        .nav-links a {
+            font-size: 13.5px;
+            font-weight: 400;
+            color: var(--ink);
+            text-decoration: none;
+            padding: 9px 16px;
+            border-radius: 10px;
+            transition: background 0.22s ease, color 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover {
+            background: #ffffff;
+            color: var(--violet);
+        }
+
+        .topbar-wrap.on-purple .nav-links a:hover {
+            background: var(--nav-pill);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            font-size: 13.5px;
+        }
+
+        .nav-login {
+            color: var(--ink);
+            text-decoration: none;
+            font-weight: 400;
+            transition: color 0.3s ease, opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-login:hover {
+            opacity: 0.7;
+        }
+
+        .topbar-wrap.on-purple .nav-login {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .nav-cta {
+            background: var(--btn-dark);
+            color: var(--btn-dark-ink);
+            text-decoration: none;
+            padding: 13px 22px;
+            border-radius: 13px;
+            font-weight: 400;
+            transition: transform 0.25s cubic-bezier(.2, .8, .2, 1), background 0.3s ease, color 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-2px);
+        }
+
+        .topbar-wrap.on-purple .nav-cta {
+            background: #ffffff;
+            color: var(--ink);
+        }
+
+        /* ==================== TYPOGRAPHY & SECTION HELPERS ==================== */
+        .section-pad {
+            padding: clamp(56px, 7.5vw, 108px) clamp(20px, 4.5vw, 56px) 0;
+        }
+
+        .display-title {
+            font-weight: 300;
+            font-size: clamp(34px, 5vw, 64px);
+            line-height: 1.13;
+            letter-spacing: -1.8px;
+            text-align: center;
+            color: var(--ink);
+        }
+
+        /* Scroll reveal utility */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity 0.8s cubic-bezier(.2, .8, .2, 1), transform 0.8s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .reveal-up.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==================== SECTION 1: HERO & EXPANDING 3D SHOWCASE ==================== */
+        .hero-header {
+            text-align: center;
+            padding: clamp(24px, 4.2vw, 52px) clamp(20px, 4.5vw, 56px) clamp(32px, 4vw, 50px);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .hero-title {
+            font-weight: 300;
+            font-size: clamp(36px, 5.5vw, 68px);
+            line-height: 1.11;
+            letter-spacing: -2.1px;
+            max-width: 880px;
+            margin: 0 auto;
+        }
+
+        .hero-btns {
+            margin-top: clamp(22px, 2.8vw, 34px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-violet {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--violet);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 400;
+            padding: 15px 28px;
+            border-radius: 13px;
+            border: 1px solid var(--violet);
+            box-shadow: 0 12px 28px rgba(94, 39, 247, 0.25);
+            transition: transform 0.25s cubic-bezier(.2, .8, .2, 1), box-shadow 0.25s ease, background 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-violet:hover {
+            transform: translateY(-2px);
+            background: #501be6;
+            box-shadow: 0 16px 34px rgba(94, 39, 247, 0.33);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 400;
+            padding: 15px 28px;
+            border-radius: 13px;
+            border: 1px solid #e2e1e8;
+            transition: transform 0.25s cubic-bezier(.2, .8, .2, 1), border-color 0.2s, background 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            transform: translateY(-2px);
+            border-color: #c5c3d0;
+            background: #fafafa;
+        }
+
+        /* Scroll-expanding stacked tilted cards container */
+        .hero-showcase-track {
+            position: relative;
+            padding: 18px clamp(16px, 3.6vw, 44px) 0;
+        }
+
+        .stacked-deck {
+            position: relative;
+            width: 100%;
+            max-width: 1060px;
+            margin: 0 auto;
+            padding-top: 26px;
+            transition: max-width 0.45s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .stacked-deck.expanded {
+            max-width: 100%;
+        }
+
+        .deck-layer {
+            position: absolute;
+            left: 2.5%;
+            right: 2.5%;
+            top: 0;
+            height: 220px;
+            border-radius: 36px;
+            pointer-events: none;
+            transition: transform 0.65s cubic-bezier(.2, .8, .2, 1), opacity 0.55s ease;
+        }
+
+        .deck-yellow {
+            background: var(--yellow);
+            transform: translateY(4px) rotate(-0.8deg);
+            z-index: 1;
+        }
+
+        .deck-pink {
+            background: var(--pink);
+            transform: translateY(14px) rotate(-2.6deg);
+            z-index: 2;
+        }
+
+        .deck-indigo {
+            position: relative;
+            z-index: 3;
+            background: radial-gradient(circle at 22% 18%, #5421e8 0%, #3f13cb 48%, #310ca8 100%);
+            border-radius: 36px;
+            overflow: hidden;
+            transform: rotate(-4.2deg) translateY(18px);
+            transform-origin: center 22%;
+            transition: transform 0.7s cubic-bezier(.18, .82, .22, 1), border-radius 0.5s ease;
+            box-shadow: 0 28px 65px rgba(45, 12, 152, 0.26);
+        }
+
+        .stacked-deck.expanded .deck-yellow {
+            transform: translateY(18px) rotate(0deg) scaleX(0.96);
+            opacity: 0;
+        }
+
+        .stacked-deck.expanded .deck-pink {
+            transform: translateY(22px) rotate(0deg) scaleX(0.98);
+            opacity: 0;
+        }
+
+        .stacked-deck.expanded .deck-indigo {
+            transform: rotate(0deg) translateY(0);
+            border-radius: 32px;
+        }
+
+        .hero-art-svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        /* Floating micro-animations inside Hero 3D SVG */
+        .float-slow {
+            animation: floatY 5.5s ease-in-out infinite;
+        }
+
+        .float-med {
+            animation: floatY 4.2s ease-in-out -1.6s infinite;
+        }
+
+        .float-rot {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: floatTilt 6s ease-in-out infinite;
+        }
+
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+
+        @keyframes floatTilt {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        /* White overlapping sheet transition at bottom of indigo showcase */
+        .showcase-sheet-cap {
+            position: relative;
+            z-index: 5;
+            margin: -46px auto 0;
+            width: calc(100% - clamp(24px, 5vw, 64px));
+            height: 52px;
+            background: var(--card-bg);
+            border-radius: 32px 32px 0 0;
+        }
+
+        /* ==================== SECTION 2: ADVANCED ANALYTICS & REPORTING ==================== */
+        .analytics-section {
+            padding: clamp(18px, 3vw, 36px) clamp(20px, 4.5vw, 56px) 0;
+        }
+
+        .analytics-grid {
+            margin-top: clamp(32px, 4.5vw, 56px);
+            display: grid;
+            grid-template-columns: 1fr 1.42fr;
+            gap: 22px;
+        }
+
+        .ana-panel {
+            background: var(--panel-bg);
+            border-radius: var(--radius-panel);
+            padding: clamp(20px, 2.6vw, 32px);
+            position: relative;
+            min-height: 448px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-heading {
+            font-weight: 400;
+            font-size: clamp(21px, 2.2vw, 29px);
+            letter-spacing: -0.7px;
+            color: var(--ink);
+        }
+
+        /* Left 3-Slide Carousel */
+        .carousel-viewport {
+            position: relative;
+            flex: 1;
+            margin-top: 18px;
+            min-height: 315px;
+        }
+
+        .c-slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .c-slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .c-inner-card {
+            margin-top: 16px;
+            flex: 1;
+            background: var(--panel-inner);
+            border-radius: 22px;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(20, 18, 26, 0.025);
+        }
+
+        /* Slide 1: Hashtag / Keyword Tumbling Pills */
+        .hashtag-pile {
+            position: relative;
+            width: 100%;
+            height: 245px;
+        }
+
+        .h-tag {
+            position: absolute;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 1.3px solid #23202c;
+            background: #ffffff;
+            color: var(--ink);
+            font-size: 13.5px;
+            font-weight: 400;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            opacity: 0;
+            transform: translateY(-70px) rotate(0deg) scale(0.9);
+            transition: transform 0.65s cubic-bezier(.22, 1.18, .36, 1), opacity 0.4s ease, background 0.2s, color 0.2s;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .c-slide.active .h-tag {
+            opacity: 1;
+            transform: translate(0, 0) rotate(var(--rot, 0deg)) scale(1);
+            transition-delay: calc(var(--idx, 0) * 55ms);
+        }
+
+        .h-tag:hover {
+            background: var(--ink);
+            color: #ffffff;
+            z-index: 10;
+            transform: translateY(-4px) rotate(0deg) scale(1.06) !important;
+            transition-delay: 0s !important;
+        }
+
+        /* Slide 2: Audience Demographics Horizontal Bars */
+        .demo-rows {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 9px;
+            height: 100%;
+            padding: 4px 2px;
+        }
+
+        .demo-row {
+            display: flex;
+            align-items: center;
+            height: 34px;
+        }
+
+        .demo-bar {
+            height: 100%;
+            width: calc(var(--val) * 0.84%);
+            border-radius: 9px;
+            background: linear-gradient(90deg, var(--pink-soft-1) 54%, var(--pink-soft-2) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 11px;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 500;
+            transform-origin: left center;
+            transform: scaleX(0);
+        }
+
+        .c-slide.active .demo-bar {
+            animation: barGrow 0.85s cubic-bezier(.2, .8, .2, 1) forwards;
+            animation-delay: calc(var(--i) * 75ms);
+        }
+
+        .demo-label {
+            margin-left: 11px;
+            font-size: 12px;
+            color: var(--ink-soft);
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateX(-6px);
+        }
+
+        .c-slide.active .demo-label {
+            animation: fadeSlideIn 0.45s ease forwards;
+            animation-delay: calc(var(--i) * 75ms + 360ms);
+        }
+
+        @keyframes barGrow {
+            to { transform: scaleX(1); }
+        }
+
+        @keyframes fadeSlideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Slide 3: Average Response Time Yellow Curve */
+        .resp-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .resp-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font: inherit;
+            font-size: 11.5px;
+            padding: 6px 13px;
+            border-radius: 99px;
+            border: 1.2px solid var(--ink);
+            background: transparent;
+            color: var(--ink);
+            cursor: pointer;
+            transition: background 0.25s, color 0.25s;
+        }
+
+        .resp-pill.active {
+            background: var(--btn-dark);
+            color: #ffffff;
+        }
+
+        .resp-pill svg {
+            width: 11px;
+            height: 11px;
+        }
+
+        .resp-chart-box {
+            position: relative;
+            height: 168px;
+            margin-top: 14px;
+        }
+
+        .resp-chart-box svg {
+            width: 100%;
+            height: 140px;
+            overflow: visible;
+        }
+
+        .resp-months {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 8px 0;
+            font-size: 10.5px;
+            color: #aaa8b4;
+        }
+
+        .resp-tooltip {
+            position: absolute;
+            background: var(--btn-dark);
+            color: #ffffff;
+            font-size: 11.5px;
+            padding: 5px 11px;
+            border-radius: 99px;
+            transform: translate(-108%, -50%);
+            white-space: nowrap;
+            transition: left 0.55s cubic-bezier(.25, .8, .25, 1), top 0.55s cubic-bezier(.25, .8, .25, 1);
+            box-shadow: 0 6px 16px rgba(13, 11, 20, 0.2);
+        }
+
+        .resp-dot {
+            position: absolute;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--yellow);
+            box-shadow: 0 0 0 5px rgba(255, 206, 43, 0.25);
+            transform: translate(-50%, -50%);
+            transition: left 0.55s cubic-bezier(.25, .8, .25, 1), top 0.55s cubic-bezier(.25, .8, .25, 1);
+        }
+
+        .resp-dash {
+            position: absolute;
+            width: 0;
+            border-left: 1.5px dashed rgba(255, 206, 43, 0.75);
+            bottom: 22px;
+            transform: translateX(-50%);
+            transition: left 0.55s cubic-bezier(.25, .8, .25, 1), top 0.55s cubic-bezier(.25, .8, .25, 1);
+        }
+
+        /* 3 Colored Progress Segments at Bottom of Left Panel */
+        .progress-segs {
+            margin-top: 18px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .p-seg {
+            height: 5.5px;
+            border: 0;
+            border-radius: 99px;
+            background: var(--track);
+            overflow: hidden;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .p-seg span {
+            display: block;
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            background: var(--fill);
+        }
+
+        .p-seg.done span {
+            width: 100%;
+        }
+
+        .p-seg.running span {
+            animation: segProgress 4.8s linear forwards;
+        }
+
+        @keyframes segProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        /* Right Panel: Optimizing Performance */
+        .perf-body {
+            display: grid;
+            grid-template-columns: minmax(152px, 0.42fr) 1fr;
+            gap: 24px;
+            margin-top: auto;
+            padding-top: 28px;
+            align-items: end;
+        }
+
+        .perf-stat-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .perf-stat-card {
+            border-radius: 21px;
+            padding: 18px 20px;
+            height: 132px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.25s ease;
+        }
+
+        .perf-stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .perf-stat-card.yellow {
+            background: var(--yellow);
+            color: var(--ink);
+        }
+
+        .perf-stat-card.pink {
+            background: var(--pink);
+            color: #ffffff;
+        }
+
+        .perf-stat-card .s-label {
+            font-size: 13px;
+            font-weight: 400;
+            opacity: 0.92;
+        }
+
+        .perf-stat-card .s-val {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 300;
+            font-size: clamp(38px, 4.1vw, 54px);
+            letter-spacing: -2px;
+            line-height: 1;
+        }
+
+        .range-tabs {
+            position: relative;
+            display: flex;
+            align-items: center;
+            border: 1.4px solid var(--ink);
+            border-radius: 999px;
+            padding: 3px;
+            width: fit-content;
+            max-width: 100%;
+            overflow-x: auto;
+            background: transparent;
+        }
+
+        .range-tabs button {
+            position: relative;
+            z-index: 1;
+            font: inherit;
+            font-size: 12px;
+            color: var(--ink);
+            background: none;
+            border: 0;
+            padding: 7px 13px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.25s ease;
+        }
+
+        .range-tabs button.active {
+            color: #ffffff;
+        }
+
+        .range-pill-bg {
+            position: absolute;
+            z-index: 0;
+            top: 3px;
+            bottom: 3px;
+            background: var(--btn-dark);
+            border-radius: 999px;
+            transition: left 0.4s cubic-bezier(.3, .8, .2, 1), width 0.4s cubic-bezier(.3, .8, .2, 1);
+        }
+
+        .perf-chart-stage {
+            position: relative;
+            height: 205px;
+            margin-top: 28px;
+        }
+
+        .dotted-grid-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            border-top: 1.5px dotted #dad8e2;
+        }
+
+        .perf-chart-stage svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            clip-path: inset(-24px 100% -24px 0);
+        }
+
+        .perf-chart-stage svg.drawn {
+            clip-path: inset(-24px 0% -24px 0);
+            transition: clip-path 1s cubic-bezier(.4, .1, .2, 1);
+        }
+
+        .perf-pt {
+            position: absolute;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .perf-pt.visible {
+            opacity: 1;
+        }
+
+        .perf-pt .p-dot {
+            position: absolute;
+            left: -5.5px;
+            top: -5.5px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--pink-deep);
+            box-shadow: 0 0 0 6px rgba(255, 85, 157, 0.16);
+        }
+
+        .perf-pt .p-dash {
+            position: absolute;
+            left: 0;
+            top: 6px;
+            height: var(--h, 70px);
+            border-left: 1.5px dashed rgba(255, 85, 157, 0.5);
+        }
+
+        .perf-pt .p-tip {
+            position: absolute;
+            right: 10px;
+            top: -16px;
+            background: var(--btn-dark);
+            color: #ffffff;
+            font-size: 11.5px;
+            padding: 5px 10px;
+            border-radius: 99px;
+            white-space: nowrap;
+            transform: scale(0.82);
+            transition: transform 0.4s cubic-bezier(.3, 1.5, .5, 1);
+        }
+
+        .perf-pt.visible .p-tip {
+            transform: scale(1);
+        }
+
+        /* ==================== SECTION 3: INTEGRATIONS / ECOSYSTEM + 01 02 03 CARDS ==================== */
+        .integrations-hero {
+            padding: clamp(80px, 11vw, 145px) clamp(20px, 4.5vw, 56px) clamp(26px, 4vw, 48px);
+            text-align: center;
+            position: relative;
+        }
+
+        .integrations-word-row {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(14px, 2.2vw, 28px);
+            position: relative;
+            flex-wrap: wrap;
+        }
+
+        .floating-env-badge {
+            position: absolute;
+            left: clamp(-24px, -3.5vw, -48px);
+            top: clamp(-52px, -5.5vw, -72px);
+            width: clamp(64px, 7vw, 92px);
+            transform: rotate(-16deg) scale(0.7);
+            opacity: 0;
+            transition: transform 0.75s cubic-bezier(.22, 1.3, .36, 1), opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .integrations-hero.in-view .floating-env-badge {
+            opacity: 1;
+            transform: rotate(-16deg) scale(1);
+        }
+
+        .giant-word {
+            font-weight: 300;
+            font-size: clamp(46px, 7.6vw, 102px);
+            letter-spacing: -3px;
+            line-height: 1;
+            color: var(--ink);
+        }
+
+        .yellow-brand-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--yellow);
+            height: clamp(58px, 7.2vw, 94px);
+            padding: 0 clamp(16px, 2.2vw, 28px);
+            border-radius: 20px;
+            overflow: hidden;
+            transform: translateX(28px) scale(0.86);
+            opacity: 0;
+            transition: transform 0.75s cubic-bezier(.22, 1.2, .36, 1) 0.15s, opacity 0.5s ease 0.15s;
+        }
+
+        .integrations-hero.in-view .yellow-brand-pill {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+
+        .yellow-brand-pill span {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(36px, 5.2vw, 68px);
+            font-weight: 600;
+            letter-spacing: -2px;
+            color: rgba(255, 255, 255, 0.72);
+            line-height: 1;
+        }
+
+        /* Staggered 3-Card Bento (01, 02 elevated, 03) */
+        .bento-trio {
+            padding: clamp(24px, 4vw, 52px) clamp(20px, 4.5vw, 56px) 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 1060px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .trio-outer {
+            background: var(--panel-bg);
+            border-radius: 28px;
+            padding: 26px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 360px;
+            transition: transform 0.35s cubic-bezier(.2, .8, .2, 1), box-shadow 0.35s ease;
+            cursor: pointer;
+        }
+
+        .trio-outer:nth-child(2) {
+            margin-top: -42px;
+        }
+
+        .trio-outer:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 44px rgba(20, 18, 26, 0.08);
+        }
+
+        .trio-top-copy {
+            padding: 4px 10px 26px;
+            font-size: clamp(16px, 1.45vw, 19px);
+            font-weight: 400;
+            line-height: 1.32;
+            letter-spacing: -0.3px;
+            color: var(--ink);
+        }
+
+        .trio-color-box {
+            border-radius: 22px;
+            padding: 22px 22px 18px;
+            min-height: 210px;
+            position: relative;
+            overflow: hidden;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .trio-color-box.orange { background: linear-gradient(145deg, #fb842b, #f26a12); }
+        .trio-color-box.pink   { background: linear-gradient(145deg, #ff76b3, #f9579f); }
+        .trio-color-box.violet { background: linear-gradient(145deg, #6733fb, #4d19e3); }
+
+        .trio-sub {
+            font-size: 13px;
+            font-weight: 400;
+            opacity: 0.94;
+            max-width: 72%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .trio-num {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 300;
+            font-size: clamp(64px, 6.6vw, 88px);
+            line-height: 0.9;
+            letter-spacing: -3px;
+            position: relative;
+            z-index: 2;
+            margin-top: 24px;
+        }
+
+        .trio-art {
+            position: absolute;
+            right: -8px;
+            top: 22px;
+            width: 102px;
+            height: 102px;
+            z-index: 1;
+            transition: transform 0.4s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .trio-outer:hover .trio-art {
+            transform: scale(1.09) rotate(-5deg);
+        }
+
+        .trio-arrow {
+            position: absolute;
+            right: 18px;
+            bottom: 16px;
+            font-size: 16px;
+            color: #ffffff;
+            opacity: 0.9;
+            transition: transform 0.25s ease;
+        }
+
+        .trio-outer:hover .trio-arrow {
+            transform: translateX(4px);
+        }
+
+        /* ==================== SECTION 4: INLINE-ICON SCROLL REVEAL MANIFESTO ==================== */
+        .manifesto-section {
+            padding: clamp(88px, 11vw, 150px) clamp(20px, 4.5vw, 56px) clamp(32px, 5vw, 64px);
+            text-align: center;
+        }
+
+        .manifesto-lines {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .m-line-mask {
+            overflow: hidden;
+            padding: 3px 0;
+        }
+
+        .m-line-inner {
+            font-weight: 300;
+            font-size: clamp(25px, 3.85vw, 50px);
+            line-height: 1.22;
+            letter-spacing: -1.4px;
+            color: var(--ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            transform: translateY(105%);
+            opacity: 0;
+            transition: transform 0.85s cubic-bezier(.19, 1, .22, 1), opacity 0.6s ease;
+        }
+
+        .manifesto-section.in-view .m-line-mask:nth-child(1) .m-line-inner { transform: translateY(0); opacity: 1; transition-delay: 0.05s; }
+        .manifesto-section.in-view .m-line-mask:nth-child(2) .m-line-inner { transform: translateY(0); opacity: 1; transition-delay: 0.18s; }
+        .manifesto-section.in-view .m-line-mask:nth-child(3) .m-line-inner { transform: translateY(0); opacity: 1; transition-delay: 0.31s; }
+        .manifesto-section.in-view .m-line-mask:nth-child(4) .m-line-inner { transform: translateY(0); opacity: 1; transition-delay: 0.44s; }
+
+        .inline-3d-icon {
+            display: inline-flex;
+            width: clamp(34px, 4vw, 52px);
+            height: clamp(34px, 4vw, 52px);
+            vertical-align: middle;
+            transform: scale(0.5) rotate(-12deg);
+            transition: transform 0.7s cubic-bezier(.25, 1.4, .4, 1) 0.38s;
+        }
+
+        .manifesto-section.in-view .inline-3d-icon {
+            transform: scale(1) rotate(0deg);
+        }
+
+        /* ==================== SECTION 5: BIG METRICS (+270K, 8X, +40h) ==================== */
+        .metrics-section {
+            padding: clamp(36px, 5vw, 72px) clamp(20px, 4.5vw, 56px) 0;
+        }
+
+        .metric-row {
+            display: grid;
+            grid-template-columns: 205px 1fr minmax(230px, 295px);
+            align-items: center;
+            gap: clamp(24px, 4vw, 52px);
+            padding: clamp(28px, 3.8vw, 44px) 0;
+            border-bottom: 1px solid var(--line-border);
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-thumb {
+            width: 196px;
+            height: 196px;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 16px 36px rgba(45, 18, 135, 0.14);
+            transition: transform 0.4s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .metric-row:hover .metric-thumb {
+            transform: scale(1.03) rotate(-1.5deg);
+        }
+
+        .metric-thumb svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .metric-num-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+        }
+
+        .metric-big-num {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 300;
+            font-size: clamp(64px, 9.2vw, 128px);
+            line-height: 0.95;
+            letter-spacing: -4px;
+            color: var(--ink);
+        }
+
+        .metric-pill-tag {
+            position: absolute;
+            top: -12px;
+            left: var(--tag-left, 44px);
+            padding: 8px 18px;
+            border-radius: 11px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 400;
+            white-space: nowrap;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+            transform: rotate(var(--tilt, -11deg)) scale(0.75);
+            opacity: 0;
+            transition: transform 0.65s cubic-bezier(.24, 1.36, .38, 1) 0.2s, opacity 0.45s ease 0.2s;
+        }
+
+        .metric-row.in-view .metric-pill-tag {
+            opacity: 1;
+            transform: rotate(var(--tilt, -11deg)) scale(1);
+        }
+
+        .metric-pill-tag.orange { background: var(--orange); }
+        .metric-pill-tag.pink   { background: var(--pink); }
+        .metric-pill-tag.violet { background: var(--violet); }
+
+        .metric-desc {
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: var(--ink-soft);
+            font-weight: 400;
+        }
+
+        /* ==================== SECTION 6: MASONRY TESTIMONIALS ==================== */
+        .testimonials-section {
+            padding: clamp(72px, 9vw, 124px) clamp(20px, 4.5vw, 56px) 0;
+        }
+
+        .masonry-grid {
+            margin: clamp(42px, 5.5vw, 72px) auto 0;
+            max-width: 980px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .masonry-col {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .masonry-col.stagger-up {
+            margin-top: -34px;
+        }
+
+        .quote-card {
+            background: var(--panel-bg);
+            border-radius: 24px;
+            padding: 26px 26px 24px;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .quote-card:hover {
+            transform: translateY(-5px);
+            background: #f2f1f7;
+        }
+
+        .quote-mark {
+            font-family: Georgia, serif;
+            font-size: 44px;
+            line-height: 0.75;
+            color: var(--violet);
+            font-weight: 700;
+            margin-bottom: 14px;
+            user-select: none;
+        }
+
+        .quote-text {
+            font-size: 13.5px;
+            line-height: 1.58;
+            color: var(--ink-soft);
+            margin-bottom: 24px;
+        }
+
+        .quote-author {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .quote-role {
+            font-size: 12px;
+            color: #93919e;
+            margin-top: 2px;
+        }
+
+        /* ==================== SECTION 7: FAQ ACCORDION ==================== */
+        .faq-section {
+            padding: clamp(72px, 9vw, 122px) clamp(20px, 4.5vw, 56px) 0;
+        }
+
+        .faq-list {
+            max-width: 740px;
+            margin: clamp(32px, 4.5vw, 52px) auto 0;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--line-border);
+        }
+
+        .faq-q {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 22px 4px;
+            background: none;
+            border: 0;
+            text-align: left;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 400;
+            color: var(--ink);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .faq-q:hover {
+            color: var(--violet);
+        }
+
+        .faq-chevron {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            color: var(--mute);
+            transition: transform 0.32s cubic-bezier(.2, .8, .2, 1), color 0.2s;
+        }
+
+        .faq-item.open .faq-chevron {
+            transform: rotate(180deg);
+            color: var(--violet);
+        }
+
+        .faq-a-wrap {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.35s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .faq-item.open .faq-a-wrap {
+            grid-template-rows: 1fr;
+        }
+
+        .faq-a {
+            overflow: hidden;
+            font-size: 13.8px;
+            line-height: 1.62;
+            color: var(--mute);
+            padding: 0 28px 0 4px;
+            transition: padding-bottom 0.35s ease;
+        }
+
+        .faq-item.open .faq-a {
+            padding-bottom: 22px;
+        }
+
+        /* ==================== SECTION 8: PERIWINKLE CTA BANNER & FOOTER ==================== */
+        .cta-section {
+            padding: clamp(64px, 8vw, 108px) clamp(20px, 4.5vw, 56px) 0;
+        }
+
+        .cta-banner {
+            background: linear-gradient(135deg, #7280f4 0%, #6775ef 52%, #5a67e9 100%);
+            border-radius: 32px;
+            padding: clamp(36px, 5vw, 64px) clamp(24px, 5vw, 68px);
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            align-items: center;
+            gap: 28px;
+            position: relative;
+            overflow: hidden;
+            min-height: 375px;
+            color: #ffffff;
+        }
+
+        .cta-copy {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-copy h2 {
+            font-weight: 300;
+            font-size: clamp(28px, 3.8vw, 48px);
+            line-height: 1.17;
+            letter-spacing: -1.3px;
+            color: #ffffff;
+        }
+
+        .cta-ghost-btn {
+            margin-top: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 30px;
+            border-radius: 13px;
+            border: 1.2px solid rgba(255, 255, 255, 0.65);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 400;
+            backdrop-filter: blur(6px);
+            transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s;
+        }
+
+        .cta-ghost-btn:hover {
+            background: #ffffff;
+            color: var(--ink);
+            border-color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .cta-art-wrap {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cta-art-wrap svg {
+            width: 100%;
+            max-width: 340px;
+            height: auto;
+            overflow: visible;
+        }
+
+        /* Minimal Footer Row (exact Dribbble layout) */
+        footer.minimal-footer {
+            padding: clamp(32px, 4vw, 46px) clamp(20px, 4.5vw, 56px) 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .footer-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+            max-width: 680px;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .footer-nav a {
+            font-size: 14px;
+            color: var(--ink);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-nav a:hover {
+            color: var(--violet);
+        }
+
+        .footer-socials {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .footer-socials a {
+            color: var(--ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .footer-socials a:hover {
+            color: var(--violet);
+            transform: translateY(-2px);
+        }
+
+        /* ==================== FLOATING DEMO CONTROLLER (OUTSIDE STAGE) ==================== */
+        .demo-dock {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(18, 16, 26, 0.88);
+            backdrop-filter: blur(12px);
+            padding: 6px 8px;
+            border-radius: 999px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+            color: #ffffff;
+            font-size: 12px;
+        }
+
+        .demo-dock button {
+            font: inherit;
+            font-size: 11.5px;
+            border: 0;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.76);
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+        }
+
+        .demo-dock button.active {
+            background: #ffffff;
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        .demo-dock button.tour-btn {
+            background: var(--violet);
+            color: #ffffff;
+        }
+
+        .demo-dock button.tour-btn:hover {
+            background: var(--pink);
+        }
+
+        /* ==================== LOTUS SHOP PRODUCT PREVIEW MODAL ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: rgba(16, 13, 28, 0.52);
+            backdrop-filter: blur(8px);
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 780px;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: clamp(22px, 3.5vw, 36px);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.22);
+            transform: translateY(18px) scale(0.97);
+            transition: transform 0.32s cubic-bezier(.2, .8, .2, 1);
+            max-height: 86vh;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open .modal-card {
+            transform: none;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 0;
+            background: var(--nav-pill);
+            color: var(--ink);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .lotus-catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 14px;
+        }
+
+        .lotus-prod-item {
+            background: var(--panel-bg);
+            border-radius: 18px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .lotus-prod-cat {
+            font-size: 11px;
+            color: var(--violet);
+            background: rgba(94, 39, 247, 0.09);
+            padding: 3px 9px;
+            border-radius: 99px;
+            width: fit-content;
+        }
+
+        .lotus-prod-name {
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+
+        .lotus-prod-price {
+            font-family: 'Outfit', sans-serif;
+            font-size: 17px;
+            font-weight: 500;
+            color: var(--pink-deep);
+        }
+
+        /* ==================== RESPONSIVE BREAKPOINTS ==================== */
+        @media (max-width: 960px) {
+            .nav-links {
+                display: none;
+            }
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+            .bento-trio {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
+            .trio-outer:nth-child(2) {
+                margin-top: 0;
+            }
+            .metric-row {
+                grid-template-columns: 140px 1fr;
+            }
+            .metric-desc {
+                grid-column: 1 / -1;
+            }
+            .metric-thumb {
+                width: 140px;
+                height: 140px;
+            }
+            .masonry-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .masonry-col.stagger-up {
+                margin-top: 0;
+            }
+            .cta-banner {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0;
+            }
+            .stage-card {
+                border-radius: 0;
+            }
+            .perf-body {
+                grid-template-columns: 1fr;
+            }
+            .perf-stat-stack {
+                flex-direction: row;
+            }
+            .perf-stat-card {
+                flex: 1;
+            }
+            .metric-row {
+                grid-template-columns: 1fr;
+                text-align: left;
+            }
+            .masonry-grid {
+                grid-template-columns: 1fr;
+            }
+            .demo-dock {
+                left: 12px;
+                right: 12px;
+                justify-content: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<main class="stage-card" id="top">
+    <!-- ==================== STICKY NAVBAR ==================== -->
+    <header class="topbar-wrap" id="topbarWrap">
+        <nav class="topbar" aria-label="Điều hướng chính">
+            <a href="#top" class="brand-logo" id="brandLogo">
+                l<span class="petal-o">o</span>tus
+            </a>
+
+            <div class="nav-links">
+                <a href="#analytics" data-i18n="nav1">Phân tích</a>
+                <a href="#integrations" data-i18n="nav2">Hệ sinh thái</a>
+                <a href="#impact" data-i18n="nav3">Hiệu quả B2A</a>
+                <a href="#reviews" data-i18n="nav4">Đại sứ & KH</a>
+                <a href="#faq" data-i18n="nav5">Hỏi đáp</a>
+            </div>
+
+            <div class="nav-actions">
+                <a href="#cta" class="nav-login" data-i18n="login">Đăng nhập</a>
+                <a href="#catalog-modal" class="nav-cta" id="openCatalogNav" data-i18n="navCta">Khám phá Sen</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== SECTION 1: HERO & SCROLL-EXPANDING 3D SHOWCASE ==================== -->
+    <section class="hero-section">
+        <div class="hero-header">
+            <h1 class="hero-title" data-i18n-html="heroTitle">
+                Lan Tỏa Tinh Hoa Sen Việt<br>Cùng Cộng Đồng Đại Sứ Xanh
+            </h1>
+            <div class="hero-btns">
+                <button type="button" class="btn-violet" id="openCatalogHero" data-i18n="heroBtn1">
+                    Khám phá Cửa hàng Sen
+                </button>
+                <a href="#integrations" class="btn-outline" data-i18n="heroBtn2">
+                    Đặt Set Quà Thiết Kế Riêng
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-showcase-track" id="heroTrack">
+            <div class="stacked-deck" id="stackedDeck">
+                <div class="deck-layer deck-yellow"></div>
+                <div class="deck-layer deck-pink"></div>
+
+                <div class="deck-indigo" id="indigoShowcase">
+                    <!-- Full Multi-Scene 3D Vector Illustration matching Dribbble Video 0:00 -> 0:08 -->
+                    <svg class="hero-art-svg" viewBox="0 0 1120 1160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Lotus Shop B2A2C 3D Visual">
+                        <defs>
+                            <radialGradient id="bgGlow1" cx="30%" cy="22%" r="55%">
+                                <stop offset="0%" stop-color="#6a38ff" stop-opacity="0.55"/>
+                                <stop offset="100%" stop-color="#3c11c4" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="orbGrad" cx="32%" cy="28%" r="68%">
+                                <stop offset="0%" stop-color="#fff4d6"/>
+                                <stop offset="36%" stop-color="#b9b5f8"/>
+                                <stop offset="75%" stop-color="#4e54c8"/>
+                                <stop offset="100%" stop-color="#21186e"/>
+                            </radialGradient>
+                            <radialGradient id="smileyGrad" cx="34%" cy="26%" r="72%">
+                                <stop offset="0%" stop-color="#e3edc2"/>
+                                <stop offset="38%" stop-color="#a8b8f0"/>
+                                <stop offset="82%" stop-color="#4753d4"/>
+                                <stop offset="100%" stop-color="#281d92"/>
+                            </radialGradient>
+                            <linearGradient id="heartSide" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#ffca28"/>
+                                <stop offset="52%" stop-color="#fb7118"/>
+                                <stop offset="100%" stop-color="#e1410a"/>
+                            </linearGradient>
+                            <linearGradient id="heartFace" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#ffb8da"/>
+                                <stop offset="100%" stop-color="#ff65a8"/>
+                            </linearGradient>
+                            <linearGradient id="pencilBody" x1="0" y1="0" x2="1" y2="0.6">
+                                <stop offset="0%" stop-color="#fff0a6"/>
+                                <stop offset="55%" stop-color="#ffd23f"/>
+                                <stop offset="100%" stop-color="#f59e0b"/>
+                            </linearGradient>
+                            <linearGradient id="phoneFrame" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#7546ff"/>
+                                <stop offset="100%" stop-color="#33119e"/>
+                            </linearGradient>
+                            <linearGradient id="coneGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#ff7e47"/>
+                                <stop offset="100%" stop-color="#d9380f"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Ambient glow & orbital rings -->
+                        <rect width="1120" height="1160" fill="url(#bgGlow1)"/>
+                        <circle cx="445" cy="230" r="175" stroke="rgba(255,255,255,0.42)" stroke-width="1.3"/>
+                        <circle cx="458" cy="236" r="126" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>
+                        <ellipse cx="215" cy="395" rx="46" ry="26" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+                        <path d="M570 295 C720 340, 815 445, 865 560" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="none"/>
+                        <path d="M120 560 C190 480, 290 520, 395 620" stroke="rgba(255,255,255,0.45)" stroke-width="1.4" fill="none"/>
+
+                        <!-- TOP SCENE: Glowing Holographic Sphere -->
+                        <g class="float-slow">
+                            <circle cx="456" cy="235" r="88" fill="url(#orbGrad)"/>
+                            <path d="M378 272 C412 225, 488 220, 541 254 C529 301, 486 323, 444 321 C410 319, 389 297, 378 272Z" fill="#251c7a" opacity="0.58"/>
+                            <circle cx="436" cy="222" r="9" fill="#2c2484"/>
+                        </g>
+
+                        <!-- TOP SCENE: Extruded 3D Lotus Pink-Orange Heart -->
+                        <g class="float-rot" transform="translate(615, 95)">
+                            <!-- 3D Extrusion Depth -->
+                            <path d="M98 62 C62 12, 0 38, 4 106 C9 175, 92 228, 128 258 L166 244 C205 198, 254 134, 232 76 C214 28, 146 22, 118 68 Z"
+                                  fill="url(#heartSide)" transform="translate(-18, 18)"/>
+                            <!-- Front Pink Face -->
+                            <path d="M114 68 C82 16, 12 36, 16 104 C20 172, 108 228, 138 250 C174 222, 246 154, 236 86 C228 32, 152 20, 114 68 Z"
+                                  fill="url(#heartFace)"/>
+                            <!-- Inner Deep Indigo Heart Cutout -->
+                            <path d="M118 106 C100 76, 62 86, 65 124 C68 160, 116 190, 132 202 C152 186, 192 148, 186 112 C181 82, 138 76, 118 106 Z"
+                                  fill="#2a0c8f"/>
+                        </g>
+
+                        <!-- MID SCENE: 3D Dark Indigo Speech Bubble (... ) -->
+                        <g class="float-med" transform="translate(175, 375)">
+                            <path d="M12 36 L168 12 C182 10, 196 18, 204 30 L254 106 C260 116, 254 128, 240 131 L188 142 L202 184 C205 193, 194 200, 185 194 L132 154 L76 165 C62 168, 48 160, 41 148 L4 56 C-1 45, 4 37, 12 36Z"
+                                  fill="#190e5b" transform="translate(0, 14)"/>
+                            <path d="M12 36 L168 12 C182 10, 196 18, 204 30 L254 106 C260 116, 254 128, 240 131 L188 142 L202 184 C205 193, 194 200, 185 194 L132 154 L76 165 C62 168, 48 160, 41 148 L4 56 C-1 45, 4 37, 12 36Z"
+                                  fill="#33287e"/>
+                            <ellipse cx="94" cy="96" rx="15" ry="10" stroke="#b9b4e8" stroke-width="2"/>
+                            <ellipse cx="140" cy="88" rx="13" ry="9" stroke="#b9b4e8" stroke-width="2"/>
+                            <ellipse cx="182" cy="81" rx="10" ry="7" stroke="#b9b4e8" stroke-width="2"/>
+                        </g>
+
+                        <!-- MID SCENE: Giant Textured 3D Yellow Pencil -->
+                        <g transform="translate(410, 335) rotate(36 160 140)">
+                            <rect x="115" y="75" width="76" height="340" rx="8" fill="url(#pencilBody)"/>
+                            <line x1="140" y1="75" x2="140" y2="415" stroke="#d97706" stroke-width="2" opacity="0.45"/>
+                            <line x1="166" y1="75" x2="166" y2="415" stroke="#fffbeb" stroke-width="2" opacity="0.6"/>
+                            <!-- Wood collar -->
+                            <polygon points="115,75 153,2 191,75" fill="#e0631a"/>
+                            <path d="M115 75 Q128 62 140 75 Q153 62 166 75 Q179 62 191 75 Z" fill="#f59e0b"/>
+                            <!-- Graphite tip -->
+                            <polygon points="140,27 153,2 166,27" fill="#1b1145"/>
+                        </g>
+
+                        <!-- MID-RIGHT: Waving Diverse Community Hands + Frame -->
+                        <g class="float-slow" transform="translate(730, 425)">
+                            <rect x="65" y="10" width="118" height="92" rx="8" stroke="rgba(255,255,255,0.65)" stroke-width="1.6" fill="rgba(90,45,235,0.35)"/>
+                            <polygon points="82,102 66,130 104,102" fill="rgba(90,45,235,0.35)" stroke="rgba(255,255,255,0.65)" stroke-width="1.6"/>
+                            <!-- 3 Stylized Hands -->
+                            <circle cx="15" cy="54" r="20" fill="#fef3c7"/>
+                            <circle cx="72" cy="54" r="20" fill="#ea580c"/>
+                            <circle cx="128" cy="54" r="20" fill="#78350f"/>
+                        </g>
+
+                        <!-- LOWER SCENE: Isometric 3D Purple Smartphone & Floating UI Blocks (Video 0:05-0:07) -->
+                        <g transform="translate(650, 560)">
+                            <g transform="skewY(14) rotate(-8)">
+                                <rect x="0" y="0" width="270" height="440" rx="28" fill="#230b7a" transform="translate(-16, 14)"/>
+                                <rect x="0" y="0" width="270" height="440" rx="28" fill="url(#phoneFrame)" stroke="#8b66ff" stroke-width="3"/>
+                                <rect x="18" y="24" width="234" height="370" rx="16" fill="#1d0c66"/>
+                                <!-- Screen Wireframe UI -->
+                                <rect x="38" y="52" width="150" height="78" rx="10" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="none"/>
+                                <line x1="54" y1="76" x2="146" y2="76" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+                                <line x1="54" y1="96" x2="122" y2="96" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+                                <!-- Floating 3D Cubes -->
+                                <g class="float-med">
+                                    <polygon points="150,185 215,165 245,182 180,202" fill="#6f86d6"/>
+                                    <polygon points="215,165 245,182 245,222 215,205" fill="#fef9c3"/>
+                                    <polygon points="150,185 180,202 180,242 150,225" fill="#4656a8"/>
+                                </g>
+                                <circle cx="222" cy="300" r="28" fill="#fef3c7"/>
+                                <circle cx="164" cy="316" r="10" fill="#facc15"/>
+                                <rect x="88" y="408" width="94" height="8" rx="4" fill="#120645"/>
+                            </g>
+                        </g>
+
+                        <!-- LOWER-LEFT SCENE: Cute Giant Textured Blue-Violet Smiley Sphere (Video 0:06-0:08) -->
+                        <g transform="translate(22, 650)">
+                            <!-- Character Hat / Megaphone Pill above -->
+                            <g class="float-med" transform="translate(150, -135) rotate(24)">
+                                <rect x="0" y="0" width="250" height="145" rx="46" fill="#52469e"/>
+                                <ellipse cx="225" cy="72" rx="28" ry="68" fill="#43388a"/>
+                                <polygon points="55,140 20,210 85,145" fill="#ff7eb6"/>
+                                <polygon points="168,140 165,222 205,145" fill="#ff7eb6"/>
+                            </g>
+                            <circle cx="245" cy="285" r="255" fill="url(#smileyGrad)"/>
+                            <!-- Eyes & Big Happy Smile -->
+                            <ellipse cx="144" cy="204" rx="5.5" ry="15" transform="rotate(10 144 204)" fill="#100b30"/>
+                            <ellipse cx="196" cy="208" rx="5.5" ry="15" transform="rotate(10 196 208)" fill="#100b30"/>
+                            <path d="M68 242 C85 352, 205 362, 256 252" stroke="#100b30" stroke-width="5" stroke-linecap="round" fill="none"/>
+                        </g>
+
+                        <!-- LOWER-CENTER: Orange & Pink 3D Cone Pedestal -->
+                        <g transform="translate(530, 775)">
+                            <polygon points="95,0 18,220 172,220" fill="url(#coneGrad)"/>
+                            <ellipse cx="78" cy="135" rx="46" ry="56" fill="#ff7ab8" opacity="0.9"/>
+                            <circle cx="62" cy="142" r="34" stroke="#ffce2b" stroke-width="2" fill="none"/>
+                            <rect x="4" y="220" width="182" height="92" rx="6" fill="#230e7d"/>
+                            <rect x="4" y="220" width="182" height="22" fill="#5d2df2"/>
+                            <circle cx="95" cy="286" r="32" stroke="#ffce2b" stroke-width="8" fill="#12074c"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <div class="showcase-sheet-cap"></div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 2: ADVANCED ANALYTICS & REPORTING ==================== -->
+    <section class="analytics-section" id="analytics">
+        <h2 class="display-title reveal-up" data-i18n-html="anaTitle">
+            Phân Tích Dữ Liệu Sen<br>Và Báo Cáo B2A2C
+        </h2>
+
+        <div class="analytics-grid reveal-up">
+            <!-- Left 3-Slide Auto-Rotating Panel (Hashtags -> Demographics -> Response Time) -->
+            <div class="ana-panel">
+                <div class="carousel-viewport" id="leftCarousel">
+                    <!-- Slide 1: Hashtag / Keyword Pile -->
+                    <div class="c-slide active" data-slide="0">
+                        <h3 class="panel-heading" data-i18n="slide1Title">Từ Khóa Sen Thịnh Hành</h3>
+                        <div class="c-inner-card">
+                            <div class="hashtag-pile" id="hashtagPile"></div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2: Audience Demographics -->
+                    <div class="c-slide" data-slide="1">
+                        <h3 class="panel-heading" data-i18n="slide2Title">Cơ Cấu Khách Hàng Sen</h3>
+                        <div class="c-inner-card">
+                            <div class="demo-rows" id="demoRows"></div>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3: Average Response Time -->
+                    <div class="c-slide" data-slide="2">
+                        <h3 class="panel-heading" data-i18n="slide3Title">Tốc Độ Báo Giá Set Quà</h3>
+                        <div class="c-inner-card">
+                            <div class="resp-pills">
+                                <button type="button" class="resp-pill active" id="respMode0">
+                                    <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="4" cy="4" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/></svg>
+                                    <span data-i18n="respTab1">theo kênh Đại sứ</span>
+                                </button>
+                                <button type="button" class="resp-pill" id="respMode1">
+                                    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="3" width="5" height="4" rx="1"/><rect x="9" y="3" width="5" height="4" rx="1"/><rect x="2" y="9" width="12" height="4" rx="1"/></svg>
+                                    <span data-i18n="respTab2">theo dòng Set Quà</span>
+                                </button>
+                            </div>
+
+                            <div class="resp-chart-box" id="respChartBox">
+                                <svg viewBox="0 0 320 130" preserveAspectRatio="none">
+                                    <path id="respCurvePath"
+                                          d="M 6 38 C 36 40, 56 112, 86 112 C 114 112, 126 68, 145 72 C 165 76, 174 96, 196 86 C 220 74, 244 22, 268 24 C 290 26, 302 58, 316 68"
+                                          fill="none" stroke="#ffce2b" stroke-width="2.6" stroke-linecap="round"/>
+                                </svg>
+                                <div class="resp-dash" id="respDash" style="left: 63%; top: 58%;"></div>
+                                <div class="resp-dot" id="respDot" style="left: 63%; top: 58%;"></div>
+                                <div class="resp-tooltip" id="respTip" style="left: 61%; top: 56%;">8:05 phút</div>
+                                <div class="resp-months">
+                                    <span>T5</span><span>T6</span><span>T7</span><span>T8</span><span>T9</span><span>T10</span><span>T11</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Progress Segments (Violet, Pink, Yellow) -->
+                <div class="progress-segs" id="progressSegs">
+                    <button type="button" class="p-seg running" style="--fill: #5e27f7; --track: #e1d8fc;" aria-label="Slide 1"><span></span></button>
+                    <button type="button" class="p-seg" style="--fill: #ff6bab; --track: #fad3e4;" aria-label="Slide 2"><span></span></button>
+                    <button type="button" class="p-seg" style="--fill: #f2cf3d; --track: #f6edc0;" aria-label="Slide 3"><span></span></button>
+                </div>
+            </div>
+
+            <!-- Right Panel: Optimizing Performance -->
+            <div class="ana-panel">
+                <h3 class="panel-heading" data-i18n="perfTitle">Tối Ưu Hiệu Suất Đại Sứ & Doanh Thu</h3>
+
+                <div class="perf-body">
+                    <div class="perf-stat-stack">
+                        <div class="perf-stat-card yellow">
+                            <span class="s-label" data-i18n="stat1Label">Tỷ lệ Chuyển đổi</span>
+                            <b class="s-val" id="engValue">+64%</b>
+                        </div>
+                        <div class="perf-stat-card pink">
+                            <span class="s-label" data-i18n="stat2Label">Đơn qua Đại sứ</span>
+                            <b class="s-val" id="folValue">+70%</b>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="range-tabs" id="rangeTabs">
+                            <span class="range-pill-bg" id="rangePillBg"></span>
+                        </div>
+
+                        <div class="perf-chart-stage" id="perfChartStage">
+                            <div class="dotted-grid-line" style="top: 12%;"></div>
+                            <div class="dotted-grid-line" style="top: 46%;"></div>
+                            <div class="dotted-grid-line" style="top: 80%;"></div>
+
+                            <svg id="perfSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="pinkLineGrad" x1="0" x2="1" y1="0" y2="0">
+                                        <stop offset="0%" stop-color="#ff5fa2" stop-opacity="0.12"/>
+                                        <stop offset="22%" stop-color="#ff5fa2" stop-opacity="1"/>
+                                        <stop offset="100%" stop-color="#ff4d97" stop-opacity="1"/>
+                                    </linearGradient>
+                                </defs>
+                                <path id="perfLinePath" fill="none" stroke="url(#pinkLineGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 3: INTEGRATIONS / ECOSYSTEM + BENTO 01 02 03 ==================== -->
+    <section id="integrations">
+        <div class="integrations-hero" id="integrationsHero">
+            <div class="integrations-word-row">
+                <!-- Top-left floating 3D envelope with badge 10 -->
+                <svg class="floating-env-badge" viewBox="0 0 110 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="8" y="16" width="84" height="58" rx="10" fill="#320ea8"/>
+                    <path d="M12 20 L50 48 L88 20" stroke="#7c56ff" stroke-width="3" fill="#4d1fe0"/>
+                    <circle cx="50" cy="46" r="6" fill="#ffce2b"/>
+                    <circle cx="88" cy="20" r="14" fill="#2c3e9e" stroke="#ffffff" stroke-width="2"/>
+                    <text x="88" y="24" text-anchor="middle" fill="#ffffff" font-size="11" font-family="Outfit, sans-serif" font-weight="600">10</text>
+                </svg>
+
+                <h2 class="giant-word" data-i18n="intWord">Hệ Sinh Thái</h2>
+
+                <div class="yellow-brand-pill" aria-hidden="true">
+                    <span id="yellowBrandText">lotus</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staggered 3-Card Bento -->
+        <div class="bento-trio">
+            <!-- Card 01 -->
+            <article class="trio-outer reveal-up" data-open-catalog="ambassador">
+                <p class="trio-top-copy" data-i18n-html="card1Top">
+                    Lan Tỏa Thương Hiệu Qua<br>Mạng Lưới Đại Sứ Xanh
+                </p>
+                <div class="trio-color-box orange">
+                    <span class="trio-sub" data-i18n="card1Sub">Góc Đại Sứ & Hoa Hồng B2A</span>
+                    <div class="trio-num">01</div>
+                    <svg class="trio-art" viewBox="0 0 100 100" fill="none">
+                        <path d="M52 14 L64 42" stroke="#241463" stroke-width="4" stroke-linecap="round"/>
+                        <g transform="rotate(-16 58 60)">
+                            <path d="M34 38 L78 38 L70 86 C69 91 64 94 56 94 C48 94 43 91 42 86 Z" fill="#d9480f"/>
+                            <ellipse cx="56" cy="38" rx="24" ry="7" fill="#ffd166"/>
+                            <circle cx="64" cy="64" r="14" stroke="#ffd166" stroke-width="2" fill="none"/>
+                        </g>
+                    </svg>
+                    <span class="trio-arrow">→</span>
+                </div>
+            </article>
+
+            <!-- Card 02 (Elevated center card) -->
+            <article class="trio-outer reveal-up" data-open-catalog="store">
+                <p class="trio-top-copy" data-i18n-html="card2Top">
+                    Kết Nối Cửa Hàng Sen,<br>Voucher & Đối Soát Tự Động
+                </p>
+                <div class="trio-color-box pink">
+                    <span class="trio-sub" data-i18n="card2Sub">Thương Mại Sen & Ưu Đãi -5%</span>
+                    <div class="trio-num">02</div>
+                    <svg class="trio-art" viewBox="0 0 100 100" fill="none">
+                        <g transform="rotate(14 54 52)">
+                            <path d="M52 34 C38 12, 10 22, 14 48 C18 72, 48 88, 58 94 C72 82, 96 58, 92 36 C88 16, 64 14, 52 34Z" fill="#fa7921" transform="translate(5, 5)"/>
+                            <path d="M52 34 C38 12, 10 22, 14 48 C18 72, 48 88, 58 94 C72 82, 96 58, 92 36 C88 16, 64 14, 52 34Z" fill="#ffb3d6"/>
+                            <path d="M53 46 C46 34, 30 40, 32 54 C34 66, 52 76, 57 80 C64 74, 78 60, 76 47 C74 36, 59 35, 53 46Z" fill="#2c0f99"/>
+                        </g>
+                    </svg>
+                    <span class="trio-arrow">→</span>
+                </div>
+            </article>
+
+            <!-- Card 03 -->
+            <article class="trio-outer reveal-up" data-open-catalog="gift">
+                <p class="trio-top-copy" data-i18n-html="card3Top">
+                    Chuẩn Hóa Quy Trình Đặt<br>Set Quà Thiết Kế Riêng
+                </p>
+                <div class="trio-color-box violet">
+                    <span class="trio-sub" data-i18n="card3Sub">Khắc Logo CLB & Doanh Nghiệp</span>
+                    <div class="trio-num">03</div>
+                    <svg class="trio-art" viewBox="0 0 100 100" fill="none">
+                        <g transform="rotate(18 55 55)">
+                            <rect x="14" y="28" width="76" height="52" rx="9" fill="#230a7c"/>
+                            <path d="M16 32 L52 58 L88 32" stroke="#7c56ff" stroke-width="2.5" fill="#3a14b8"/>
+                            <circle cx="52" cy="56" r="6" fill="#ffce2b"/>
+                        </g>
+                    </svg>
+                    <span class="trio-arrow">→</span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 4: SCROLL-REVEAL MANIFESTO WITH INLINE 3D ICONS ==================== -->
+    <section class="manifesto-section" id="manifestoSection">
+        <div class="manifesto-lines">
+            <div class="m-line-mask">
+                <div class="m-line-inner" data-i18n="mLine1">Nền Tảng B2A2C Thông Minh Của Lotus Shop</div>
+            </div>
+            <div class="m-line-mask">
+                <div class="m-line-inner">
+                    <span data-i18n="mLine2a">Kết Nối Tinh Hoa Sen Việt</span>
+                    <!-- Inline 3D Heart Icon -->
+                    <span class="inline-3d-icon" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <path d="M32 18 C22 4, 4 10, 6 28 C8 44, 28 56, 36 60 C46 52, 62 36, 58 20 C55 8, 40 6, 32 18Z" fill="#fa7921" transform="translate(-3, 3)"/>
+                            <path d="M34 18 C24 4, 6 10, 8 28 C10 44, 30 56, 38 60 C48 52, 64 36, 60 20 C57 8, 42 6, 34 18Z" fill="#ff76b5"/>
+                            <path d="M35 27 C30 19, 19 22, 20 33 C21 41, 33 48, 37 51 C42 46, 51 37, 49 28 C48 20, 39 20, 35 27Z" fill="#320ea8"/>
+                        </svg>
+                    </span>
+                    <span data-i18n="mLine2b">Theo Thời Gian Thực,</span>
+                </div>
+            </div>
+            <div class="m-line-mask">
+                <div class="m-line-inner" data-i18n="mLine3">Minh Bạch Hóa Hoa Hồng Đại Sứ Và Đề Xuất</div>
+            </div>
+            <div class="m-line-mask">
+                <div class="m-line-inner">
+                    <span data-i18n="mLine4a">Giải Pháp Quà Tặng</span>
+                    <!-- Inline 3D Pink-Gold Sphere Icon -->
+                    <span class="inline-3d-icon" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <defs>
+                                <radialGradient id="inlineOrb" cx="30%" cy="25%" r="70%">
+                                    <stop offset="0%" stop-color="#fff3b0"/>
+                                    <stop offset="50%" stop-color="#ff7ab8"/>
+                                    <stop offset="100%" stop-color="#3c169e"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="32" cy="32" r="26" fill="url(#inlineOrb)"/>
+                            <path d="M8 38 C22 32, 42 34, 56 30" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span data-i18n="mLine4b">Xanh Bền Vững</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 5: IMPACT METRICS (+270K, 8X, +40h) ==================== -->
+    <section class="metrics-section" id="impact">
+        <!-- Row 1: +270K -->
+        <div class="metric-row" data-counter-target="270" data-counter-prefix="+" data-counter-suffix="K">
+            <div class="metric-thumb">
+                <svg viewBox="0 0 200 200" fill="none">
+                    <rect width="200" height="200" fill="#3c11c4"/>
+                    <circle cx="165" cy="78" r="22" fill="#8fa2f2"/>
+                    <path d="M25 160 C78 128, 136 105, 195 96 L200 200 L0 200 Z" fill="#1c086e"/>
+                    <!-- 3D Bird carrying Orange Lotus Gift Bag -->
+                    <path d="M55 96 C88 74, 132 54, 165 24 C156 66, 132 95, 98 108 Z" fill="#5b2ef0"/>
+                    <circle cx="56" cy="96" r="14" fill="#4718d8"/>
+                    <polygon points="42,96 26,100 42,105" fill="#fa7921"/>
+                    <g transform="translate(88, 108) rotate(-18)">
+                        <rect x="0" y="8" width="54" height="48" rx="10" fill="#fa7921"/>
+                        <path d="M16 8 C16 -4, 38 -4, 38 8" stroke="#ffce2b" stroke-width="4" fill="none"/>
+                        <path d="M27 24 C21 16, 12 20, 13 29 C14 37, 25 43, 27 45 C29 43, 40 37, 41 29 C42 20, 33 16, 27 24Z" fill="#fff6d6"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="metric-num-wrap">
+                <span class="metric-pill-tag orange" style="--tilt: -12deg; --tag-left: 52px;" data-i18n="m1Tag">Khách hàng</span>
+                <span class="metric-big-num counter-el">+270K</span>
+            </div>
+
+            <p class="metric-desc" data-i18n="m1Desc">
+                Hệ sinh thái Lotus Shop kết nối trực tiếp trà búp sen Tây Hồ, tâm sen Đồng Tháp và hương trị liệu thiên nhiên đến cộng đồng yêu lối sống xanh.
+            </p>
+        </div>
+
+        <!-- Row 2: 8X -->
+        <div class="metric-row" data-counter-target="8" data-counter-prefix="" data-counter-suffix="X">
+            <div class="metric-thumb">
+                <svg viewBox="0 0 200 200" fill="none">
+                    <rect width="200" height="200" fill="#6b78f2"/>
+                    <g transform="translate(36, 26) rotate(-28 64 74)">
+                        <rect x="14" y="16" width="96" height="126" rx="16" fill="#fef9c3" transform="translate(8, 8)"/>
+                        <rect x="14" y="16" width="96" height="126" rx="16" fill="#3a52d4"/>
+                        <polygon points="56,46 82,60 56,74" fill="#ea580c"/>
+                        <rect x="46" y="88" width="22" height="22" rx="4" fill="#ffce2b"/>
+                    </g>
+                    <path d="M18 68 C58 18, 140 120, 178 75" stroke="#5321e0" stroke-width="16" stroke-linecap="round" fill="none"/>
+                    <path d="M24 134 C68 92, 132 182, 184 128" stroke="#4314c7" stroke-width="14" stroke-linecap="round" fill="none"/>
+                </svg>
+            </div>
+
+            <div class="metric-num-wrap">
+                <span class="metric-pill-tag pink" style="--tilt: -9deg; --tag-left: 24px;" data-i18n="m2Tag">Tăng trưởng lan tỏa</span>
+                <span class="metric-big-num counter-el">8X</span>
+            </div>
+
+            <p class="metric-desc" data-i18n="m2Desc">
+                Theo dõi hiệu quả từng mã Đại sứ (AMB-UEHGREEN, AMB-LOTUSLIFE, AMB-SENVIET) theo thời gian thực, tự động giảm 5% cho khách hàng và cộng hoa hồng minh bạch.
+            </p>
+        </div>
+
+        <!-- Row 3: +40h -->
+        <div class="metric-row" data-counter-target="40" data-counter-prefix="+" data-counter-suffix="h">
+            <div class="metric-thumb">
+                <svg viewBox="0 0 200 200" fill="none">
+                    <rect width="200" height="200" fill="#2d0c9c"/>
+                    <circle cx="138" cy="116" r="54" fill="#5e6ad8"/>
+                    <circle cx="38" cy="66" r="28" stroke="#7c5cff" stroke-width="10" fill="#1b0763"/>
+                    <polygon points="65,24 125,24 142,74 82,74" fill="#ffedd5"/>
+                    <circle cx="104" cy="48" r="14" fill="#fa7921"/>
+                    <rect x="48" y="96" width="54" height="38" rx="10" fill="#ff76b5"/>
+                    <circle cx="65" cy="115" r="3.5" fill="#2d0c9c"/>
+                    <circle cx="85" cy="115" r="3.5" fill="#2d0c9c"/>
+                    <rect x="128" y="88" width="16" height="68" rx="6" transform="rotate(28 128 88)" fill="#8fa2f2"/>
+                </svg>
+            </div>
+
+            <div class="metric-num-wrap">
+                <span class="metric-pill-tag violet" style="--tilt: -11deg; --tag-left: 72px;" data-i18n="m3Tag">Tiết kiệm mỗi tuần</span>
+                <span class="metric-big-num counter-el">+40h</span>
+            </div>
+
+            <p class="metric-desc" data-i18n="m3Desc">
+                Tự động hóa trọn quy trình quản lý tồn kho Sen, kiểm tra điều kiện voucher (UEH10, FREESHIP), duyệt báo giá Set Quà doanh nghiệp và bảo mật phân quyền JWT RBAC.
+            </p>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 6: MASONRY TESTIMONIALS ==================== -->
+    <section class="testimonials-section" id="reviews">
+        <h2 class="display-title reveal-up" data-i18n-html="revTitle">
+            Khách Hàng & Đại Sứ<br>Nói Gì Về Lotus Shop!
+        </h2>
+
+        <div class="masonry-grid" id="masonryGrid"></div>
+    </section>
+
+    <!-- ==================== SECTION 7: FREQUENTLY ASKED QUESTIONS ==================== -->
+    <section class="faq-section" id="faq">
+        <h2 class="display-title reveal-up" data-i18n-html="faqTitle">
+            Câu Hỏi<br>Thường Gặp
+        </h2>
+
+        <div class="faq-list reveal-up" id="faqList"></div>
+    </section>
+
+    <!-- ==================== SECTION 8: PERIWINKLE CTA BANNER & FOOTER ==================== -->
+    <section class="cta-section" id="cta">
+        <div class="cta-banner reveal-up">
+            <div class="cta-copy">
+                <h2 data-i18n-html="ctaHeading">
+                    Lan Tỏa Lối Sống Xanh<br>Và Nâng Tầm Quà Tặng<br>Thương Hiệu Việt.
+                </h2>
+                <a href="#catalog-modal" class="cta-ghost-btn" id="openCatalogCta" data-i18n="ctaBtn">
+                    Trải nghiệm Lotus Shop
+                </a>
+            </div>
+
+            <div class="cta-art-wrap" aria-hidden="true">
+                <!-- 3D Isometric Book/Tablet with Purple Swirling Ribbons & Pencil (Video 0:21) -->
+                <svg viewBox="0 0 340 300" fill="none">
+                    <circle cx="72" cy="46" r="9" fill="#ffea00"/>
+                    <circle cx="116" cy="84" r="38" fill="#3e12c8"/>
+                    <!-- Tilted 3D Blue-Indigo Tablet Book -->
+                    <g transform="translate(85, 58) rotate(-32 105 95)">
+                        <rect x="18" y="18" width="144" height="186" rx="22" fill="#fef3c7" transform="translate(12, 10)"/>
+                        <rect x="18" y="18" width="144" height="186" rx="22" fill="#3f55d6"/>
+                        <polygon points="84,62 122,82 84,102" fill="#2a0d96" stroke="#fa7921" stroke-width="4"/>
+                        <rect x="66" y="122" width="32" height="32" rx="6" fill="#ffce2b" stroke="#ea580c" stroke-width="4"/>
+                        <circle cx="72" cy="176" r="12" fill="#fffbeb"/>
+                    </g>
+                    <!-- 3D PurplePencil -->
+                    <g transform="translate(178, 18) rotate(-34)">
+                        <polygon points="10,0 0,24 20,24" fill="#fef3c7"/>
+                        <polygon points="10,0 6,10 14,10" fill="#1e0b6e"/>
+                        <rect x="0" y="24" width="20" height="106" rx="4" fill="#3b12bf"/>
+                    </g>
+                    <!-- Swirling 3D Ribbons -->
+                    <path d="M52 212 C18 170, 92 128, 165 204 C215 256, 265 215, 246 164"
+                          stroke="#4c1ce0" stroke-width="20" stroke-linecap="round" fill="none"/>
+                    <path d="M114 96 C158 76, 206 168, 224 238"
+                          stroke="#7d5fff" stroke-width="18" stroke-linecap="round" fill="none"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Minimal Footer matching Dribbble frame -->
+    <footer class="minimal-footer">
+        <div class="footer-nav">
+            <a href="#analytics" data-i18n="nav1">Phân tích</a>
+            <a href="#integrations" data-i18n="nav2">Hệ sinh thái</a>
+            <a href="#impact" data-i18n="nav3">Hiệu quả B2A</a>
+            <a href="#reviews" data-i18n="nav4">Đại sứ & KH</a>
+            <a href="#faq" data-i18n="nav5">Hỏi đáp</a>
+        </div>
+
+        <div class="footer-socials" aria-label="Mạng xã hội Lotus Shop">
+            <!-- Facebook -->
+            <a href="#top" aria-label="Facebook">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.77l-.44 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg>
+            </a>
+            <!-- X -->
+            <a href="#top" aria-label="X">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <!-- Instagram -->
+            <a href="#top" aria-label="Instagram">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>
+            </a>
+            <!-- LinkedIn -->
+            <a href="#top" aria-label="LinkedIn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+            </a>
+        </div>
+    </footer>
+</main>
+
+<!-- ==================== LOTUS SHOP B2A2C QUICK CATALOG MODAL ==================== -->
+<div class="modal-backdrop" id="catalogModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <h3 id="modalHeading" style="font-weight:500;font-size:22px;letter-spacing:-0.5px;">
+                    Bộ Sưu Tập Sen Tuyển Chọn — Lotus Shop v2.0
+                </h3>
+                <p style="font-size:13px;color:var(--mute);margin-top:4px;">
+                    Áp dụng mã Đại sứ <b>AMB-UEHGREEN (-5%)</b> hoặc Voucher <b>UEH10</b> • <b>FREESHIP</b>
+                </p>
+            </div>
+            <button type="button" class="modal-close" id="closeCatalogBtn" aria-label="Đóng">✕</button>
+        </div>
+        <div class="lotus-catalog-grid" id="lotusCatalogGrid"></div>
+    </div>
+</div>
+
+<!-- ==================== FLOATING MODE & VIDEO TOUR SWITCHER ==================== -->
+<div class="demo-dock" aria-label="Bộ chuyển đổi chế độ xem UI mẫu">
+    <button type="button" class="active" id="modeLotusBtn">Lotus Shop (VN)</button>
+    <button type="button" id="modeWolloBtn">Wollo Original (EN)</button>
+    <button type="button" class="tour-btn" id="autoTourBtn">▶ Chạy Demo Cuộn</button>
+</div>
+
+<script>
+    /* ==================== BILINGUAL CONTENT (LOTUS SHOP VN & WOLLO DRIBBBLE EN) ==================== */
+    const CONTENT = {
+        vi: {
+            brandHtml: 'l<span class="petal-o">o</span>tus',
+            yellowBadge: 'lotus',
+            nav1: 'Phân tích',
+            nav2: 'Hệ sinh thái',
+            nav3: 'Hiệu quả B2A',
+            nav4: 'Đại sứ & KH',
+            nav5: 'Hỏi đáp',
+            login: 'Đăng nhập',
+            navCta: 'Khám phá Sen',
+            heroTitle: 'Lan Tỏa Tinh Hoa Sen Việt<br>Cùng Cộng Đồng Đại Sứ Xanh',
+            heroBtn1: 'Khám phá Cửa hàng Sen',
+            heroBtn2: 'Đặt Set Quà Thiết Kế Riêng',
+            anaTitle: 'Phân Tích Dữ Liệu Sen<br>Và Báo Cáo B2A2C',
+            slide1Title: 'Từ Khóa Sen Thịnh Hành',
+            slide2Title: 'Cơ Cấu Khách Hàng Sen',
+            slide3Title: 'Tốc Độ Báo Giá Set Quà',
+            respTab1: 'theo kênh Đại sứ',
+            respTab2: 'theo dòng Set Quà',
+            respTips: ['8:05 phút', '9:07 phút'],
+            perfTitle: 'Tối Ưu Hiệu Suất Đại Sứ & Doanh Thu',
+            stat1Label: 'Tỷ lệ Chuyển đổi',
+            stat2Label: 'Đơn qua Đại sứ',
+            ranges: ['3 ngày', '1 tuần', '1 tháng', '3 tháng', '6 tháng', '1 năm'],
+            intWord: 'Hệ Sinh Thái',
+            card1Top: 'Lan Tỏa Thương Hiệu Qua<br>Mạng Lưới Đại Sứ Xanh',
+            card1Sub: 'Góc Đại Sứ & Hoa Hồng B2A',
+            card2Top: 'Kết Nối Cửa Hàng Sen,<br>Voucher & Đối Soát Tự Động',
+            card2Sub: 'Thương Mại Sen & Ưu Đãi -5%',
+            card3Top: 'Chuẩn Hóa Quy Trình Đặt<br>Set Quà Thiết Kế Riêng',
+            card3Sub: 'Khắc Logo CLB & Doanh Nghiệp',
+            mLine1: 'Nền Tảng B2A2C Thông Minh Của Lotus Shop',
+            mLine2a: 'Kết Nối Tinh Hoa Sen Việt',
+            mLine2b: 'Theo Thời Gian Thực,',
+            mLine3: 'Minh Bạch Hóa Hoa Hồng Đại Sứ Và Đề Xuất',
+            mLine4a: 'Giải Pháp Quà Tặng',
+            mLine4b: 'Xanh Bền Vững',
+            m1Tag: 'Khách hàng',
+            m1Desc: 'Hệ sinh thái Lotus Shop kết nối trực tiếp trà búp sen Tây Hồ, tâm sen Đồng Tháp và hương trị liệu thiên nhiên đến cộng đồng yêu lối sống xanh.',
+            m2Tag: 'Tăng trưởng lan tỏa',
+            m2Desc: 'Theo dõi hiệu quả từng mã Đại sứ (AMB-UEHGREEN, AMB-LOTUSLIFE, AMB-SENVIET) theo thời gian thực, tự động giảm 5% cho khách hàng và cộng hoa hồng minh bạch.',
+            m3Tag: 'Tiết kiệm mỗi tuần',
+            m3Desc: 'Tự động hóa trọn quy trình quản lý tồn kho Sen, kiểm tra điều kiện voucher (UEH10, FREESHIP), duyệt báo giá Set Quà doanh nghiệp và bảo mật phân quyền JWT RBAC.',
+            revTitle: 'Khách Hàng & Đại Sứ<br>Nói Gì Về Lotus Shop!',
+            faqTitle: 'Câu Hỏi<br>Thường Gặp',
+            ctaHeading: 'Lan Tỏa Lối Sống Xanh<br>Và Nâng Tầm Quà Tặng<br>Thương Hiệu Việt.',
+            ctaBtn: 'Trải nghiệm Lotus Shop',
+            hashtags: [
+                { t: '#TràBúpSen', x: '23%', y: '34%', r: '-3deg', i: 0 },
+                { t: '#TâmSen', x: '3%', y: '44%', r: '9deg', i: 1 },
+                { t: '#UEHGreen', x: '2%', y: '68%', r: '-38deg', i: 2 },
+                { t: '#TinhDầu', x: '17%', y: '71%', r: '-34deg', i: 3 },
+                { t: '#SốngXanh', x: '34%', y: '51%', r: '8deg', i: 4 },
+                { t: '#LụaTơSen', x: '51%', y: '31%', r: '-42deg', i: 5 },
+                { t: '#B2A2C', x: '59%', y: '51%', r: '24deg', i: 6 },
+                { t: '#NếnBạchLiên', x: '39%', y: '64%', r: '6deg', i: 7 },
+                { t: '#ĐồngTháp', x: '34%', y: '78%', r: '7deg', i: 8 },
+                { t: '#SetQuàVIP', x: '66%', y: '42%', r: '34deg', i: 9 },
+                { t: '#GốmMenSen', x: '72%', y: '68%', r: '26deg', i: 10 },
+                { t: '#TâyHồ', x: '62%', y: '78%', r: '0deg', i: 11 }
+            ],
+            demographics: [
+                ['Quà tặng CLB & Sự kiện UEH', 73],
+                ['Doanh nghiệp & Đối tác Xanh', 52],
+                ['Thưởng trà & Dưỡng sinh', 41],
+                ['Thiền & Hương trị liệu', 40],
+                ['Quà biếu Gia đình dịp Lễ', 32],
+                ['Sưu tầm Thủ công Tơ Sen', 22]
+            ],
+            testimonials: [
+                [
+                    { q: 'Lotus Shop đã giúp CLB Môi Trường Xanh UEH gây quỹ trồng sen hoàn toàn minh bạch. Mỗi đơn qua mã AMB-UEHGREEN đều tự động giảm 5% cho sinh viên và cập nhật hoa hồng tức thì!', a: 'CLB Môi Trường Xanh UEH', r: 'Đại sứ Thương hiệu (AMB-UEHGREEN)' },
+                    { q: 'Từ khi đồng hành cùng Lotus Shop, các buổi workshop thiền trà của mình luôn có sẵn những hộp Trà Tâm Sen và Nến Sáp Đậu Nành Bạch Liên thuần khiết nhất.', a: 'KOC Thảo Liên', r: 'Đại sứ Hương Trị Liệu (AMB-LOTUSLIFE)' }
+                ],
+                [
+                    { q: 'Ban đầu mình khá lo về tiến độ 30 set quà khắc laser cho diễn giả hội thảo Khoa, nhưng đội ngũ Lotus Shop đã gửi mẫu thử tại Cơ sở B trước 5 ngày kèm thiệp giấy hạt giống hoa sen tuyệt đẹp.', a: 'Đoàn Khoa Công nghệ & Thiết kế', r: 'Đối tác Sự kiện Học thuật UEH' },
+                    { q: 'Trong tất cả các nền tảng quà tặng sinh thái từng hợp tác, mô hình B2A2C của Lotus Shop nổi bật nhất nhờ giao diện trực quan, tra cứu đơn hàng bằng SĐT cực nhanh và chất lượng trà sen thượng hạng.', a: 'Nguyễn Minh Anh', r: 'Khách hàng Thân thiết' }
+                ],
+                [
+                    { q: '50 bộ Khăn Lụa Tơ Sen Thủ Công & Trà Liên Hoa VIP in ép kim thương hiệu Eco Mekong đã gây ấn tượng mạnh với các đối tác quốc tế dịp cuối năm.', a: 'Eco Mekong Solutions', r: 'Khách hàng Doanh nghiệp (GIFT-2002)' },
+                    { q: 'Portal Đại sứ giúp tôi theo dõi toàn bộ dự án Set Quà doanh nghiệp từ trạng thái Mới, Đã báo giá đến Hoàn thành mà không tốn hàng giờ đối soát thủ công.', a: 'Trần Minh Khoa', r: 'Đại sứ Quà Tặng B2A (AMB-SENVIET)' }
+                ]
+            ],
+            faqs: [
+                { q: 'Mô hình B2A2C và mã Đại sứ trên Lotus Shop hoạt động như thế nào?', a: 'Lotus Shop kết nối trực tiếp Nhà sản xuất Sen (Business) → Đại sứ UEH/KOC (Ambassador) → Khách hàng (Customer). Khi mua qua Góc Đại sứ (VD: AMB-UEHGREEN), khách hàng được giảm ngay 5% ưu đãi đối tác và Đại sứ nhận hoa hồng minh bạch 10%–15% khi đơn hoàn tất.' },
+                { q: 'Tôi có thể kết hợp Voucher (UEH10, FREESHIP) khi đặt hàng trực tuyến không?', a: 'Bạn có thể chọn áp dụng Voucher sự kiện (UEH10 giảm 10% tối đa 50.000đ cho đơn từ 200.000đ, hoặc FREESHIP giảm 30.000đ cho mọi đơn hàng) hoặc nhận ưu đãi trực tiếp -5% từ Mã Đại sứ đang chọn trong giỏ hàng.' },
+                { q: 'Dịch vụ đặt Set Quà Thiết Kế Riêng hỗ trợ khắc logo từ số lượng bao nhiêu?', a: 'Lotus Shop nhận thiết kế, in ép kim hoặc khắc laser logo CLB, Khoa, Hội thảo và Doanh nghiệp trên hộp tre đan, hộp sơn mài kèm thiệp giấy hạt giống từ 10 set trở lên, báo giá nhanh trong vòng 8 phút làm việc.' },
+                { q: 'Hệ thống bảo mật tài khoản và phân quyền dữ liệu người dùng ra sao?', a: 'Nền tảng vận hành trên kiến trúc Spring Security 6 JWT & RBAC 3 vai trò (CUSTOMER, AMBASSADOR, ADMIN), đảm bảo mỗi Đại sứ và Khách hàng chỉ truy cập đúng đơn hàng và đối soát hoa hồng của riêng mình.' }
+            ]
+        },
+        en: {
+            brandHtml: 'w<span class="petal-o">o</span>llo',
+            yellowBadge: 'wollo',
+            nav1: 'Features',
+            nav2: 'Integrations',
+            nav3: 'Pricing',
+            nav4: 'About us',
+            nav5: 'Contact',
+            login: 'Log in',
+            navCta: 'Start Free Trial',
+            heroTitle: 'Maximize Your Social<br>Media Presence',
+            heroBtn1: 'Start Free Trial',
+            heroBtn2: 'Create Free Account',
+            anaTitle: 'Advanced Analytics<br>and Reporting',
+            slide1Title: 'Hashtag Performance',
+            slide2Title: 'Audience Demographics',
+            slide3Title: 'Average Response Time',
+            respTab1: 'by channel',
+            respTab2: 'by content type',
+            respTips: ['8:05 min', '9:07 min'],
+            perfTitle: 'Optimizing Performance',
+            stat1Label: 'Engagement Rate',
+            stat2Label: 'Followers',
+            ranges: ['3 days', '1 week', '1 month', '3 months', '6 months', '1 year'],
+            intWord: 'Integrations',
+            card1Top: 'Amplify Your Social<br>Media Reach',
+            card1Sub: 'Partnership Engaging',
+            card2Top: 'Connect, Manage,<br>and Analyze',
+            card2Sub: 'Content Scheduling',
+            card3Top: 'Centralize and Streamline<br>Communication',
+            card3Sub: 'Messages Management',
+            mLine1: 'Wollo’s Intelligent Algorithms',
+            mLine2a: 'Analyze Social Media',
+            mLine2b: 'Data in',
+            mLine3: 'Real-Time, Offering Actionable',
+            mLine4a: 'Insights',
+            mLine4b: 'and Recommendations',
+            m1Tag: 'Users',
+            m1Desc: 'Wollo’s Intelligent Algorithms analyze social media data in real-time, offering actionable insights and recommendations',
+            m2Tag: 'Increase in Traffic',
+            m2Desc: 'Track and analyze the impact of your social media campaigns in real-time, pinpointing which strategies drive the most traffic, allowing you to refine your approach',
+            m3Tag: 'Saved Weekly',
+            m3Desc: 'Effortlessly save time and with our automated scheduling and content management tools, ensuring consistent posting and engagement',
+            revTitle: 'See What Our Clients<br>Have To Say!',
+            faqTitle: 'Frequently Asked<br>Questions',
+            ctaHeading: 'Reach More People<br>and Grow Your Brand<br>Awareness.',
+            ctaBtn: 'Start Free Trial',
+            hashtags: [
+                { t: '#Nature', x: '23%', y: '34%', r: '-3deg', i: 0 },
+                { t: '#Cooking', x: '3%', y: '44%', r: '9deg', i: 1 },
+                { t: '#Travel', x: '2%', y: '68%', r: '-38deg', i: 2 },
+                { t: '#Selfie', x: '17%', y: '71%', r: '-34deg', i: 3 },
+                { t: '#Fun', x: '34%', y: '51%', r: '8deg', i: 4 },
+                { t: '#Art', x: '51%', y: '31%', r: '-42deg', i: 5 },
+                { t: '#AI', x: '59%', y: '51%', r: '24deg', i: 6 },
+                { t: '#Explore', x: '39%', y: '64%', r: '6deg', i: 7 },
+                { t: '#Foodie', x: '34%', y: '78%', r: '7deg', i: 8 },
+                { t: '#Photography', x: '66%', y: '42%', r: '34deg', i: 9 },
+                { t: '#Fitness', x: '72%', y: '68%', r: '26deg', i: 10 },
+                { t: '#Movie', x: '62%', y: '78%', r: '0deg', i: 11 }
+            ],
+            demographics: [
+                ['Pet Owners', 73],
+                ['Travelers', 52],
+                ['Parents', 41],
+                ['Foodies', 40],
+                ['Fitness Enthusiasts', 32],
+                ['Fashionistas', 22]
+            ],
+            testimonials: [
+                [
+                    { q: 'Wollo has transformed our social media team’s efficiency. With streamlined scheduling and seamless performance tracking, our engagement has soared, resulting in a significant traffic increase. Highly recommend!', a: 'Caleb Whitmore', r: 'Team Lead' },
+                    { q: 'Since implementing Wollo, our social media strategies have reached new heights of efficiency and effectiveness. I’ve witnessed firsthand the impact of this powerful tool on our campaigns.', a: 'Zephyr Finnegan', r: 'Marketing Operations' }
+                ],
+                [
+                    { q: 'Initially skeptical, I’m thrilled with this SMM management tool. Its time-saving scheduling features have boosted our social media presence. The responsive support team ensures any queries are swiftly addressed.', a: 'Elodie Harrington', r: 'Brand Manager' },
+                    { q: 'Of all the SMM management tools I’ve tried, this one stands out. Its intuitive interface and real-time analytics have elevated my social media strategy. It becomes an indispensable asset to my business.', a: 'Azura Everly', r: 'Content Strategist' }
+                ],
+                [
+                    { q: 'This affordable SMM management tool has revolutionized my small business’s social media management. Its scheduling capabilities have saved me time, while analytics help me refine content.', a: 'Xavier Sinclair', r: 'Customer Strategist' },
+                    { q: 'Wollo has become an indispensable asset for our social media team. Its user-friendly interface and comprehensive analytics help us to craft compelling brand narratives and optimize audience engagement.', a: 'Caspian Hawthorne', r: 'SMM Manager' }
+                ]
+            ],
+            faqs: [
+                { q: 'How does Wollo handle social media advertising integration?', a: 'Wollo connects directly with Meta, TikTok, LinkedIn, and X ad managers in one click, unifying paid campaign ROI alongside organic engagement metrics in real time.' },
+                { q: 'Can I manage multiple social media accounts from a single dashboard with Wollo?', a: 'Yes! Connect unlimited brand profiles, schedule cross-platform posts simultaneously, and collaborate with role-based approvals from one centralized workspace.' },
+                { q: 'Is there a mobile app available for managing social media on the go with Wollo?', a: 'Wollo offers native iOS and Android apps with instant push notifications, mobile content calendar previews, and quick inbox replies anywhere.' },
+                { q: 'How does Wollo ensure data security and privacy for user accounts?', a: 'All tokens use official OAuth 2.0 scopes encrypted at rest with AES-256, SOC 2 Type II compliance, and granular team permission controls.' }
+            ]
+        }
+    };
+
+    const LOTUS_PRODUCTS = [
+        { name: 'Trà Búp Sen Tây Hồ Thượng Hạng (Hộp Sơn Mài)', cat: 'Trà & Dưỡng sinh', price: '690.000đ' },
+        { name: 'Trà Tâm Sen An Thần Đồng Tháp Organic', cat: 'Trà & Dưỡng sinh', price: '290.000đ' },
+        { name: 'Hạt Sen Sấy Mộc & Mật Ong Hoa Rừng', cat: 'Trà & Dưỡng sinh', price: '450.000đ' },
+        { name: 'Tinh Dầu Liên Hoa Thiên Nhiên Nguyên Chất 30ml', cat: 'Chăm sóc & Hương trị liệu', price: '580.000đ' },
+        { name: 'Nến Thơm Sáp Đậu Nành Bạch Liên & Đàn Hương', cat: 'Chăm sóc & Hương trị liệu', price: '750.000đ' },
+        { name: 'Set Quà Tặng Lụa Tơ Sen Thủ Công & Trà VIP', cat: 'Thiết kế & Quà tặng Sen', price: '2.450.000đ' },
+        { name: 'Hộp Quà Sinh Thái Tre & Gốm Men Sen Đại Sứ UEH', cat: 'Thiết kế & Quà tặng Sen', price: '890.000đ' }
+    ];
+
+    const PERF_DATA = [
+        { eng: 28, fol: 36, pts: [[0, 84], [22, 48], [58, 78], [76, 46], [100, 16]], tips: ['+21%', '+34%'] },
+        { eng: 64, fol: 70, pts: [[0, 88], [23, 38], [62, 86], [78, 44], [100, 6]],  tips: ['+46%', '+67%'] },
+        { eng: 78, fol: 89, pts: [[0, 74], [25, 32], [58, 68], [76, 28], [100, 8]],  tips: ['+54%', '+76%'] },
+        { eng: 94, fol: 115, pts: [[0, 90], [24, 46], [60, 58], [78, 22], [100, 4]], tips: ['+68%', '+92%'] },
+        { eng: 126, fol: 148, pts: [[0, 80], [22, 56], [60, 38], [78, 24], [100, 9]], tips: ['+89%', '+118%'] },
+        { eng: 174, fol: 215, pts: [[0, 94], [24, 68], [60, 46], [78, 20], [100, 3]], tips: ['+128%', '+182%'] }
+    ];
+
+    let currentLang = 'vi';
+    let currentSlide = 0;
+    let slideTimer = null;
+    let currentRangeIdx = 1;
+    let respModeIdx = 0;
+
+    const $ = id => document.getElementById(id);
+
+    /* ==================== RENDER LANGUAGE & DYNAMIC WIDGETS ==================== */
+    function renderLanguage(lang) {
+        currentLang = lang;
+        const dict = CONTENT[lang];
+        document.documentElement.lang = lang;
+
+        $('brandLogo').innerHTML = dict.brandHtml;
+        $('yellowBrandText').textContent = dict.yellowBadge;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (dict[key]) el.textContent = dict[key];
+        });
+
+        document.querySelectorAll('[data-i18n-html]').forEach(el => {
+            const key = el.getAttribute('data-i18n-html');
+            if (dict[key]) el.innerHTML = dict[key];
+        });
+
+        // Slide 1: Hashtags
+        const pile = $('hashtagPile');
+        pile.innerHTML = dict.hashtags.map(h =>
+            `<span class="h-tag" style="left:${h.x};top:${h.y};--rot:${h.r};--idx:${h.i}">${h.t}</span>`
+        ).join('');
+
+        // Slide 2: Demographics
+        const demoRows = $('demoRows');
+        demoRows.innerHTML = dict.demographics.map((row, i) =>
+            `<div class="demo-row" style="--i:${i}">
+                <div class="demo-bar" style="--val:${row[1]}">${row[1]}%</div>
+                <span class="demo-label">${row[0]}</span>
+            </div>`
+        ).join('');
+
+        // Slide 3: Response tip text
+        $('respTip').textContent = dict.respTips[respModeIdx];
+
+        // Right Panel: Range Tabs
+        const tabsWrap = $('rangeTabs');
+        const pillBg = $('rangePillBg');
+        tabsWrap.innerHTML = '';
+        tabsWrap.appendChild(pillBg);
+        dict.ranges.forEach((label, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = label;
+            if (idx === currentRangeIdx) btn.classList.add('active');
+            btn.addEventListener('click', () => selectPerfRange(idx));
+            tabsWrap.appendChild(btn);
+        });
+        requestAnimationFrame(() => selectPerfRange(currentRangeIdx, false));
+
+        // Masonry Testimonials (3 columns)
+        const masonry = $('masonryGrid');
+        masonry.innerHTML = dict.testimonials.map((col, colIdx) =>
+            `<div class="masonry-col ${colIdx === 1 ? 'stagger-up' : ''}">
+                ${col.map(item => `
+                    <article class="quote-card">
+                        <div class="quote-mark">“</div>
+                        <p class="quote-text">${item.q}</p>
+                        <div class="quote-author">${item.a}</div>
+                        <div class="quote-role">${item.r}</div>
+                    </article>
+                `).join('')}
+            </div>`
+        ).join('');
+
+        // FAQ Accordion
+        const faqList = $('faqList');
+        faqList.innerHTML = dict.faqs.map((f, idx) => `
+            <div class="faq-item ${idx === 0 ? 'open' : ''}">
+                <button type="button" class="faq-q" aria-expanded="${idx === 0 ? 'true' : 'false'}">
+                    <span>${f.q}</span>
+                    <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+                <div class="faq-a-wrap">
+                    <div class="faq-a">${f.a}</div>
+                </div>
+            </div>
+        `).join('');
+
+        faqList.querySelectorAll('.faq-q').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = btn.parentElement;
+                const isOpen = item.classList.contains('open');
+                faqList.querySelectorAll('.faq-item').forEach(el => {
+                    el.classList.remove('open');
+                    el.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+                });
+                if (!isOpen) {
+                    item.classList.add('open');
+                    btn.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+    }
+
+    /* ==================== LEFT 3-SLIDE CAROUSEL ==================== */
+    function goToSlide(index) {
+        currentSlide = index;
+        clearTimeout(slideTimer);
+
+        const slides = document.querySelectorAll('#leftCarousel .c-slide');
+        const segs = document.querySelectorAll('#progressSegs .p-seg');
+
+        slides.forEach((s, i) => {
+            s.classList.remove('active');
+            if (i === index) {
+                void s.offsetWidth;
+                s.classList.add('active');
+            }
+        });
+
+        segs.forEach((seg, i) => {
+            seg.classList.remove('running', 'done');
+            void seg.offsetWidth;
+            if (i < index) seg.classList.add('done');
+            else if (i === index) seg.classList.add('running');
+        });
+
+        slideTimer = setTimeout(() => {
+            goToSlide((index + 1) % 3);
+        }, 4800);
+    }
+
+    document.querySelectorAll('#progressSegs .p-seg').forEach((seg, idx) => {
+        seg.addEventListener('click', () => goToSlide(idx));
+    });
+
+    /* Slide 3 Response Time Toggle */
+    function setResponseMode(mode) {
+        respModeIdx = mode;
+        $('respMode0').classList.toggle('active', mode === 0);
+        $('respMode1').classList.toggle('active', mode === 1);
+        const curve = $('respCurvePath');
+        const dot = $('respDot');
+        const dash = $('respDash');
+        const tip = $('respTip');
+
+        if (mode === 0) {
+            curve.setAttribute('d', 'M 6 38 C 36 40, 56 112, 86 112 C 114 112, 126 68, 145 72 C 165 76, 174 96, 196 86 C 220 74, 244 22, 268 24 C 290 26, 302 58, 316 68');
+            dot.style.left = '63%'; dot.style.top = '58%';
+            dash.style.left = '63%'; dash.style.top = '58%';
+            tip.style.left = '61%'; tip.style.top = '56%';
+        } else {
+            curve.setAttribute('d', 'M 6 58 C 38 62, 62 118, 92 114 C 122 108, 134 54, 156 58 C 178 62, 186 88, 212 72 C 238 56, 252 18, 276 22 C 296 26, 306 54, 316 64');
+            dot.style.left = '67%'; dot.style.top = '48%';
+            dash.style.left = '67%'; dash.style.top = '48%';
+            tip.style.left = '65%'; tip.style.top = '46%';
+        }
+        tip.textContent = CONTENT[currentLang].respTips[mode];
+    }
+
+    $('respMode0').addEventListener('click', () => setResponseMode(0));
+    $('respMode1').addEventListener('click', () => setResponseMode(1));
+
+    /* ==================== RIGHT PANEL: PERFORMANCE LINE CHART & COUNTERS ==================== */
+    function animateNumber(el, target, prefix = '+', suffix = '%') {
+        const current = parseInt(el.textContent.replace(/[^\d]/g, ''), 10) || 0;
+        const start = performance.now();
+        const dur = 750;
+        function step(now) {
+            const p = Math.min(1, (now - start) / dur);
+            const ease = 1 - Math.pow(1 - p, 3);
+            el.textContent = prefix + Math.round(current + (target - current) * ease) + suffix;
+            if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+
+    function selectPerfRange(idx, animateStats = true) {
+        currentRangeIdx = idx;
+        const data = PERF_DATA[idx];
+        const btns = [...document.querySelectorAll('#rangeTabs button')];
+        const pill = $('rangePillBg');
+
+        btns.forEach((b, i) => b.classList.toggle('active', i === idx));
+        if (btns[idx]) {
+            pill.style.left = btns[idx].offsetLeft + 'px';
+            pill.style.width = btns[idx].offsetWidth + 'px';
+        }
+
+        if (animateStats) {
+            animateNumber($('engValue'), data.eng, '+', '%');
+            animateNumber($('folValue'), data.fol, '+', '%');
+        } else {
+            $('engValue').textContent = '+' + data.eng + '%';
+            $('folValue').textContent = '+' + data.fol + '%';
+        }
+
+        const stage = $('perfChartStage');
+        const svg = $('perfSvg');
+        const path = $('perfLinePath');
+
+        stage.querySelectorAll('.perf-pt').forEach(n => n.remove());
+        svg.classList.remove('drawn');
+
+        path.setAttribute('d', 'M ' + data.pts.map(pt => pt[0] + ' ' + pt[1]).join(' L '));
+        void svg.offsetWidth;
+        svg.classList.add('drawn');
+
+        [1, 3].forEach((ptIdx, tipIdx) => {
+            const [x, y] = data.pts[ptIdx];
+            const ptEl = document.createElement('div');
+            ptEl.className = 'perf-pt';
+            ptEl.style.left = x + '%';
+            ptEl.style.top = y + '%';
+            const dropH = Math.max(28, Math.round(stage.clientHeight * (1 - y / 100) + 12));
+            ptEl.innerHTML = `<div class="p-dash" style="--h:${dropH}px"></div><div class="p-dot"></div><div class="p-tip">${data.tips[tipIdx]}</div>`;
+            stage.appendChild(ptEl);
+            setTimeout(() => ptEl.classList.add('visible'), 900 * (x / 100) + 160);
+        });
+    }
+
+    /* ==================== SCROLL-DRIVEN HERO EXPAND, STICKY NAV THEME & REVEALS ==================== */
+    const topbarWrap = $('topbarWrap');
+    const stackedDeck = $('stackedDeck');
+    const indigoShowcase = $('indigoShowcase');
+
+    function handleScroll() {
+        const sy = window.scrollY;
+        // Expand tilted hero deck smoothly when scrolling past 35px
+        if (sy > 35) {
+            stackedDeck.classList.add('expanded');
+        } else {
+            stackedDeck.classList.remove('expanded');
+        }
+
+        // Switch navbar to "on-purple" style while overlapping the deep indigo showcase
+        const rect = indigoShowcase.getBoundingClientRect();
+        if (rect.top <= 76 && rect.bottom >= 110) {
+            topbarWrap.classList.add('on-purple');
+            topbarWrap.classList.remove('scrolled-light');
+        } else if (sy > 20) {
+            topbarWrap.classList.remove('on-purple');
+            topbarWrap.classList.add('scrolled-light');
+        } else {
+            topbarWrap.classList.remove('on-purple', 'scrolled-light');
+        }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', () => {
+        const activeBtn = document.querySelector('#rangeTabs button.active');
+        if (activeBtn) {
+            $('rangePillBg').style.left = activeBtn.offsetLeft + 'px';
+            $('rangePillBg').style.width = activeBtn.offsetWidth + 'px';
+        }
+    });
+
+    /* IntersectionObservers for section reveals and +270K / 8X / +40h counters */
+    const revealObs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('in-view');
+                if (entry.target.classList.contains('metric-row') && !entry.target.dataset.counted) {
+                    entry.target.dataset.counted = '1';
+                    const target = parseInt(entry.target.dataset.counterTarget, 10);
+                    const prefix = entry.target.dataset.counterPrefix || '';
+                    const suffix = entry.target.dataset.counterSuffix || '';
+                    const numEl = entry.target.querySelector('.counter-el');
+                    numEl.textContent = prefix + Math.max(1, Math.floor(target * 0.55)) + suffix;
+                    animateNumber(numEl, target, prefix, suffix);
+                }
+            }
+        });
+    }, { threshold: 0.22 });
+
+    function observeAll() {
+        document.querySelectorAll('.reveal-up, #integrationsHero, #manifestoSection, .metric-row').forEach(el => {
+            revealObs.observe(el);
+        });
+    }
+
+    /* ==================== LOTUS SHOP QUICK CATALOG MODAL ==================== */
+    const catalogModal = $('catalogModal');
+    $('lotusCatalogGrid').innerHTML = LOTUS_PRODUCTS.map(p => `
+        <div class="lotus-prod-item">
+            <div>
+                <div class="lotus-prod-cat">${p.cat}</div>
+                <div class="lotus-prod-name" style="margin-top:8px;">${p.name}</div>
+            </div>
+            <div class="lotus-prod-price">${p.price}</div>
+        </div>
+    `).join('');
+
+    function openCatalog(e) {
+        if (e) e.preventDefault();
+        catalogModal.classList.add('open');
+    }
+
+    function closeCatalog() {
+        catalogModal.classList.remove('open');
+    }
+
+    $('openCatalogNav').addEventListener('click', openCatalog);
+    $('openCatalogHero').addEventListener('click', openCatalog);
+    $('openCatalogCta').addEventListener('click', openCatalog);
+    $('closeCatalogBtn').addEventListener('click', closeCatalog);
+    catalogModal.addEventListener('click', (e) => {
+        if (e.target === catalogModal) closeCatalog();
+    });
+    document.querySelectorAll('[data-open-catalog]').forEach(card => {
+        card.addEventListener('click', openCatalog);
+    });
+
+    /* ==================== MODE SWITCHER & AUTO-SCROLL VIDEO TOUR ==================== */
+    $('modeLotusBtn').addEventListener('click', () => {
+        $('modeLotusBtn').classList.add('active');
+        $('modeWolloBtn').classList.remove('active');
+        renderLanguage('vi');
+    });
+
+    $('modeWolloBtn').addEventListener('click', () => {
+        $('modeWolloBtn').classList.add('active');
+        $('modeLotusBtn').classList.remove('active');
+        renderLanguage('en');
+    });
+
+    let tourRaf = null;
+    $('autoTourBtn').addEventListener('click', () => {
+        if (tourRaf) {
+            cancelAnimationFrame(tourRaf);
+            tourRaf = null;
+            $('autoTourBtn').textContent = '▶ Chạy Demo Cuộn';
+            return;
+        }
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        $('autoTourBtn').textContent = '⏸ Dừng Cuộn';
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const duration = 18000; // 18s smooth Dribbble showcase tour
+        const t0 = performance.now();
+
+        function stepTour(now) {
+            const p = Math.min(1, (now - t0) / duration);
+            window.scrollTo(0, p * maxScroll);
+            if (p < 1) {
+                tourRaf = requestAnimationFrame(stepTour);
+            } else {
+                tourRaf = null;
+                $('autoTourBtn').textContent = '▶ Chạy Demo Cuộn';
+            }
+        }
+        tourRaf = requestAnimationFrame(stepTour);
+    });
+
+    /* Initialize */
+    renderLanguage('vi');
+    goToSlide(0);
+    observeAll();
+    handleScroll();
+</script>
+</body>
+</html>

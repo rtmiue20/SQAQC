@@ -6,7 +6,10 @@ import com.lotusshop.model.Product;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public record AmbassadorResponse(
         Long id,
@@ -19,15 +22,36 @@ public record AmbassadorResponse(
         String avatarUrl,
         BigDecimal commissionRate,
         BigDecimal partnerDiscountRate,
+        BigDecimal partnerDiscountCap,
         List<Long> curatedProductIds,
         boolean active
 ) {
+    public static final BigDecimal PARTNER_DISCOUNT_CAP = new BigDecimal("50000");
+
     public static AmbassadorResponse from(Ambassador ambassador, List<Product> allProducts) {
         List<Product> sorted = allProducts.stream()
                 .sorted(Comparator.comparing(Product::getId))
                 .toList();
+        Set<Long> validProductIds = sorted.stream()
+                .map(Product::getId)
+                .collect(Collectors.toSet());
+
         List<Long> resolvedIds = new ArrayList<>();
-        if (ambassador.getCuratedProductIndexes() != null && !ambassador.getCuratedProductIndexes().isBlank()) {
+        if (ambassador.getCuratedProductIds() != null) {
+            Set<Long> dedup = new LinkedHashSet<>();
+            for (String token : ambassador.getCuratedProductIds().split(",")) {
+                String trimmed = token.trim();
+                if (trimmed.isEmpty()) continue;
+                try {
+                    long pid = Long.parseLong(trimmed);
+                    if (validProductIds.contains(pid)) {
+                        dedup.add(pid);
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            resolvedIds.addAll(dedup);
+        } else if (ambassador.getCuratedProductIndexes() != null && !ambassador.getCuratedProductIndexes().isBlank()) {
             for (String token : ambassador.getCuratedProductIndexes().split(",")) {
                 try {
                     int idx = Integer.parseInt(token.trim());
@@ -49,6 +73,7 @@ public record AmbassadorResponse(
                 ambassador.getAvatarUrl(),
                 ambassador.getCommissionRate(),
                 ambassador.getPartnerDiscountRate(),
+                PARTNER_DISCOUNT_CAP,
                 resolvedIds,
                 ambassador.isActive()
         );

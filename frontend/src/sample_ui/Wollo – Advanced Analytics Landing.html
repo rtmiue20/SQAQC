@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Wollo – Advanced Analytics and Reporting</title>
+    <meta name="claude:search"
+          content="Landing page for Wollo, a social media analytics platform. A rounded white card holds a pill navigation, a large thin headline, an auto-rotating audience bar chart with progress segments, and a performance panel with yellow and pink stat cards, time-range tabs and an animated line chart with tooltips. Replica of a Dribbble landing page concept.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --stage: #dfe0e5;
+            --card: #fff;
+            --panel: #fafafa;
+            --ink: #14121a;
+            --mute: #6d6b75;
+            --nav: #f6f6f7;
+            --btn: #0d0b14;
+            --btn-ink: #fff;
+            --bar1: #fcd5e6;
+            --bar2: #f8b4d2;
+            --barink: #fff;
+            --line: #ff5fa2;
+            --yellow: #ffce2b;
+            --pink: #ff6bab;
+            --tip: #0d0b14;
+            --tipink: #fff;
+            --t1: #5b2ef0;
+            --t1b: #e3dbfc;
+            --t2: #f46ba8;
+            --t2b: #fad0e2;
+            --t3: #f2e27a;
+            --t3b: #f6efc0;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --stage: #0e0e12;
+                --card: #191920;
+                --panel: #202029;
+                --ink: #f4f3f8;
+                --mute: #a09eab;
+                --nav: #23232c;
+                --btn: #f4f3f8;
+                --btn-ink: #14121a;
+                --bar1: #4a2a3d;
+                --bar2: #8a3d63;
+                --tip: #f4f3f8;
+                --tipink: #14121a;
+                --t1b: #2f2760;
+                --t2b: #4d2a3d;
+                --t3b: #4a4524;
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --stage: #0e0e12;
+            --card: #191920;
+            --panel: #202029;
+            --ink: #f4f3f8;
+            --mute: #a09eab;
+            --nav: #23232c;
+            --btn: #f4f3f8;
+            --btn-ink: #14121a;
+            --bar1: #4a2a3d;
+            --bar2: #8a3d63;
+            --tip: #f4f3f8;
+            --tipink: #14121a;
+            --t1b: #2f2760;
+            --t2b: #4d2a3d;
+            --t3b: #4a4524;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0
+        }
+
+        html, body {
+            background: var(--stage)
+        }
+
+        body {
+            font-family: 'Outfit', 'Helvetica Neue', Arial, sans-serif;
+            color: var(--ink);
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: clamp(12px, 4vw, 56px)
+        }
+
+        .card {
+            width: 100%;
+            max-width: 1180px;
+            background: var(--card);
+            border-radius: 30px;
+            padding: clamp(20px, 4vw, 52px) clamp(18px, 5vw, 64px) clamp(22px, 4vw, 56px);
+            animation: rise .9s cubic-bezier(.2, .7, .2, 1) both
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(.985)
+            }
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px
+        }
+
+        .logo {
+            font-size: 34px;
+            font-weight: 500;
+            letter-spacing: -1.5px
+        }
+
+        .links {
+            display: flex;
+            gap: 6px;
+            background: var(--nav);
+            padding: 6px;
+            border-radius: 14px
+        }
+
+        .links a {
+            font-size: 14px;
+            color: var(--ink);
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            transition: background .25s
+        }
+
+        .links a:hover {
+            background: var(--card)
+        }
+
+        .right {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            font-size: 14px
+        }
+
+        .right a {
+            color: var(--ink);
+            text-decoration: none
+        }
+
+        .cta {
+            background: var(--btn);
+            color: var(--btn-ink) !important;
+            padding: 14px 24px;
+            border-radius: 13px;
+            transition: transform .25s
+        }
+
+        .cta:hover {
+            transform: translateY(-2px)
+        }
+
+        h1 {
+            font-weight: 300;
+            font-size: clamp(34px, 5.6vw, 66px);
+            line-height: 1.1;
+            letter-spacing: -2px;
+            text-align: center;
+            margin: clamp(28px, 4vw, 52px) 0 clamp(28px, 5vw, 64px)
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:1fr 1.45fr;
+            gap: 22px
+        }
+
+        .panel {
+            background: var(--panel);
+            border-radius: 28px;
+            padding: clamp(18px, 2.6vw, 32px);
+            position: relative;
+            min-height: 420px
+        }
+
+        h2 {
+            font-weight: 400;
+            font-size: clamp(22px, 2.6vw, 34px);
+            letter-spacing: -.8px
+        }
+
+        /* demographics */
+        .slides {
+            position: relative;
+            height: 300px;
+            margin-top: 34px
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .6s
+        }
+
+        .slide.on {
+            opacity: 1;
+            pointer-events: auto
+        }
+
+        .stitle {
+            position: absolute;
+            top: -62px;
+            left: 0;
+            transition: opacity .6s
+        }
+
+        .rows {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding: 14px 0 0 14px
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            height: 42px
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--bar1) 62%, var(--bar2));
+            width: calc(var(--v) * .88%);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: var(--barink);
+            font-size: 14px;
+            transform-origin: left;
+            transform: scaleX(0)
+        }
+
+        .name {
+            font-size: 12px;
+            color: var(--mute);
+            margin-left: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateX(-6px)
+        }
+
+        .slide.on .bar {
+            animation: grow .9s cubic-bezier(.2, .8, .2, 1) forwards;
+            animation-delay: calc(var(--i) * 90ms)
+        }
+
+        .slide.on .name {
+            animation: in .5s forwards;
+            animation-delay: calc(var(--i) * 90ms + 450ms)
+        }
+
+        @keyframes grow {
+            to {
+                transform: scaleX(1)
+            }
+        }
+
+        @keyframes in {
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .segs {
+            position: absolute;
+            left: clamp(18px, 2.6vw, 32px);
+            right: clamp(18px, 2.6vw, 32px);
+            bottom: 30px;
+            display: grid;
+            grid-template-columns:1fr 1fr 1fr;
+            gap: 10px
+        }
+
+        .seg {
+            height: 6px;
+            border: 0;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            padding: 0;
+            background: var(--b)
+        }
+
+        .seg i {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: var(--c);
+            border-radius: 6px
+        }
+
+        .seg.done i {
+            width: 100%
+        }
+
+        .seg.run i {
+            animation: fill var(--dur, 5s) linear forwards
+        }
+
+        @keyframes fill {
+            to {
+                width: 100%
+            }
+        }
+
+        /* performance */
+        .perf {
+            display: grid;
+            grid-template-columns:minmax(150px, .42fr) 1fr;
+            gap: 24px;
+            margin-top: clamp(30px, 5vw, 60px)
+        }
+
+        .stats {
+            display: flex;
+            flex-direction: column;
+            gap: 16px
+        }
+
+        .stat {
+            border-radius: 20px;
+            padding: 20px;
+            height: 128px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #14121a
+        }
+
+        .stat span {
+            font-size: 13px
+        }
+
+        .stat b {
+            font-weight: 300;
+            font-size: clamp(40px, 4.4vw, 56px);
+            letter-spacing: -2px;
+            line-height: 1
+        }
+
+        .y {
+            background: var(--yellow)
+        }
+
+        .p {
+            background: var(--pink);
+            color: #fff
+        }
+
+        .tabs {
+            position: relative;
+            display: flex;
+            border: 1.5px solid var(--ink);
+            border-radius: 30px;
+            padding: 3px;
+            width: fit-content;
+            max-width: 100%;
+            overflow-x: auto
+        }
+
+        .tabs button {
+            position: relative;
+            z-index: 1;
+            font: inherit;
+            font-size: 12.5px;
+            color: var(--ink);
+            background: none;
+            border: 0;
+            padding: 8px 13px;
+            border-radius: 30px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color .3s
+        }
+
+        .tabs button.on {
+            color: var(--btn-ink)
+        }
+
+        .pill {
+            position: absolute;
+            z-index: 0;
+            top: 3px;
+            bottom: 3px;
+            background: var(--btn);
+            border-radius: 30px;
+            transition: left .45s cubic-bezier(.3, .8, .2, 1), width .45s cubic-bezier(.3, .8, .2, 1)
+        }
+
+        .chart {
+            position: relative;
+            height: 210px;
+            margin-top: 34px
+        }
+
+        .g {
+            position: absolute;
+            left: 0;
+            right: 0;
+            border-top: 1.5px dotted #d9d7de;
+            opacity: .8
+        }
+
+        .chart svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            clip-path: inset(-20px 100% -20px 0)
+        }
+
+        .chart svg.draw {
+            clip-path: inset(-20px 0 -20px 0);
+            transition: clip-path var(--d, 1.1s) cubic-bezier(.45, .1, .25, 1)
+        }
+
+        .chart svg path {
+            fill: none;
+            stroke: url(#lg);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke
+        }
+
+        .pt {
+            position: absolute;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            transition: opacity .4s
+        }
+
+        .pt.on {
+            opacity: 1
+        }
+
+        .dot {
+            position: absolute;
+            left: -6px;
+            top: -6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--line);
+            box-shadow: 0 0 0 7px rgba(255, 95, 162, .15)
+        }
+
+        .dash {
+            position: absolute;
+            left: 0;
+            top: 6px;
+            height: var(--h);
+            border-left: 1.5px dashed rgba(255, 95, 162, .55)
+        }
+
+        .tip {
+            position: absolute;
+            left: -18px;
+            top: -36px;
+            background: var(--tip);
+            color: var(--tipink);
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+            transform: translateY(8px) scale(.8);
+            transition: transform .45s cubic-bezier(.3, 1.5, .5, 1)
+        }
+
+        .pt.on .tip {
+            transform: none
+        }
+
+        @media (max-width: 860px) {
+            .grid {
+                grid-template-columns:1fr
+            }
+
+            .links {
+                display: none
+            }
+
+            .right {
+                gap: 14px
+            }
+
+            .panel {
+                min-height: 0
+            }
+
+            .segs {
+                position: static;
+                margin-top: 28px
+            }
+        }
+
+        @media (max-width: 520px) {
+            .perf {
+                grid-template-columns:1fr
+            }
+
+            .stats {
+                flex-direction: row
+            }
+
+            .stat {
+                flex: 1
+            }
+
+            .logo {
+                font-size: 28px
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: .01s !important;
+                animation-delay: 0s !important;
+                transition-duration: .01s !important
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="card">
+    <nav>
+        <div class="logo">wollo</div>
+        <div class="links"><a href="#">Features</a><a href="#">Integrations</a><a href="#">Pricing</a><a href="#">About
+            us</a><a href="#">Contact</a></div>
+        <div class="right"><a href="#">Log in</a><a href="#" class="cta">Start Free Trial</a></div>
+    </nav>
+    <h1>Advanced Analytics<br>and Reporting</h1>
+    <section class="grid">
+        <div class="panel">
+            <div class="slides" id="slides"></div>
+            <div class="segs" id="segs"></div>
+        </div>
+        <div class="panel">
+            <h2>Optimizing Performance</h2>
+            <div class="perf">
+                <div class="stats">
+                    <div class="stat y"><span>Engagement Rate</span><b id="eng">+41%</b></div>
+                    <div class="stat p"><span>Followers</span><b id="fol">+55%</b></div>
+                </div>
+                <div>
+                    <div class="tabs" id="tabs"></div>
+                    <div class="chart" id="chart">
+                        <div class="g" style="top:10%"></div>
+                        <div class="g" style="top:42%"></div>
+                        <div class="g" style="top:76%"></div>
+                        <svg id="svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="lg" x1="0" x2="1" y1="0" y2="0">
+                                    <stop offset="0" stop-color="#ff5fa2" stop-opacity=".1"/>
+                                    <stop offset=".2" stop-color="#ff5fa2"/>
+                                </linearGradient>
+                            </defs>
+                            <path id="path"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<script>
+    const SLIDES = [
+        {
+            t: 'Audience Demographics',
+            d: [['Pet Owners', 70], ['Travelers', 55], ['Parents', 33], ['Foodies', 35], ['Fitness Enthusiasts', 24], ['Fashionistas', 15]]
+        },
+        {
+            t: 'Top Platforms',
+            d: [['Instagram', 64], ['TikTok', 52], ['LinkedIn', 38], ['YouTube', 31], ['X', 22], ['Pinterest', 12]]
+        },
+        {
+            t: 'Best Posting Times',
+            d: [['Weekday mornings', 58], ['Evenings', 49], ['Lunch break', 41], ['Weekend mornings', 30], ['Late night', 18], ['Early morning', 11]]
+        }
+    ];
+    const COL = [['--t1', '--t1b'], ['--t2', '--t2b'], ['--t3', '--t3b']];
+    const PER = [
+        {k: '3 days', e: 12, f: 18, p: [[0, 80], [20, 52], [55, 78], [75, 50], [100, 18]], t: ['+9%', '+14%']},
+        {k: '1 week', e: 41, f: 55, p: [[0, 86], [22, 22], [62, 92], [78, 46], [100, 0]], t: ['+31%', '+51%']},
+        {k: '1 month', e: 58, f: 72, p: [[0, 70], [24, 34], [58, 70], [76, 30], [100, 8]], t: ['+44%', '+63%']},
+        {k: '3 months', e: 77, f: 96, p: [[0, 90], [22, 48], [60, 60], [78, 22], [100, 4]], t: ['+58%', '+81%']},
+        {k: '6 months', e: 112, f: 134, p: [[0, 78], [22, 60], [60, 40], [78, 26], [100, 10]], t: ['+86%', '+112%']},
+        {k: '1 year', e: 168, f: 210, p: [[0, 94], [22, 70], [60, 50], [78, 24], [100, 2]], t: ['+120%', '+176%']}
+    ];
+    const $ = id => document.getElementById(id);
+    /* left panel carousel */
+    const slidesEl = $('slides'), segsEl = $('segs');
+    let cur = 0, timer;
+    const DUR = 5000;
+    SLIDES.forEach((s, n) => {
+        const el = document.createElement('div');
+        el.className = 'slide';
+        el.innerHTML = '<h2 class="stitle">' + s.t + '</h2><div class="rows">' + s.d.map((r, i) => '<div class="row" style="--i:' + i + '"><div class="bar" style="--v:' + r[1] + '">' + r[1] + '%</div><div class="name">' + r[0] + '</div></div>').join('') + '</div>';
+        slidesEl.appendChild(el);
+        const b = document.createElement('button');
+        b.className = 'seg';
+        b.setAttribute('aria-label', s.t);
+        b.style.cssText = '--c:var(' + COL[n][0] + ');--b:var(' + COL[n][1] + ');--dur:' + DUR + 'ms';
+        b.innerHTML = '<i></i>';
+        b.onclick = () => go(n);
+        segsEl.appendChild(b);
+    });
+
+    function go(n) {
+        cur = n;
+        clearTimeout(timer);
+        [...slidesEl.children].forEach((el, i) => el.classList.toggle('on', i === n));
+        [...segsEl.children].forEach((b, i) => {
+            b.classList.remove('run', 'done');
+            void b.offsetWidth;
+            if (i < n) b.classList.add('done'); else if (i === n) b.classList.add('run');
+        });
+        timer = setTimeout(() => go((n + 1) % SLIDES.length), DUR);
+    }
+
+    /* right panel */
+    const tabs = $('tabs'), pill = document.createElement('span');
+    pill.className = 'pill';
+    tabs.appendChild(pill);
+    PER.forEach((p, i) => {
+        const b = document.createElement('button');
+        b.textContent = p.k;
+        b.onclick = () => setPer(i);
+        tabs.appendChild(b)
+    });
+
+    function count(el, to) {
+        const from = parseInt(el.textContent.replace(/\D/g, '')) || 0, t0 = performance.now();
+        (function f(t) {
+            const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3);
+            el.textContent = '+' + Math.round(from + (to - from) * e) + '%';
+            if (k < 1) requestAnimationFrame(f)
+        })(t0);
+    }
+
+    const svg = $('svg'), path = $('path'), chart = $('chart');
+
+    function setPer(i) {
+        const P = PER[i], btns = [...tabs.querySelectorAll('button')];
+        btns.forEach((b, n) => b.classList.toggle('on', n === i));
+        pill.style.left = btns[i].offsetLeft + 'px';
+        pill.style.width = btns[i].offsetWidth + 'px';
+        count($('eng'), P.e);
+        count($('fol'), P.f);
+        chart.querySelectorAll('.pt').forEach(n => n.remove());
+        svg.classList.remove('draw');
+        path.setAttribute('d', 'M' + P.p.map(q => q[0] + ' ' + q[1]).join(' L'));
+        void svg.offsetWidth;
+        svg.classList.add('draw');
+        [1, 3].forEach((idx, n) => {
+            const q = P.p[idx], el = document.createElement('div');
+            el.className = 'pt';
+            el.style.left = q[0] + '%';
+            el.style.top = q[1] + '%';
+            el.innerHTML = '<div class="dash" style="--h:' + (chart.clientHeight * (1 - q[1] / 100) + (n ? 60 : 20)) + 'px"></div><div class="dot"></div><div class="tip">' + P.t[n] + '</div>';
+            chart.appendChild(el);
+            setTimeout(() => el.classList.add('on'), 1100 * q[0] / 100 + 150);
+        });
+    }
+
+    function start() {
+        setPer(1);
+        go(0)
+    }
+
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+    addEventListener('resize', () => {
+        const b = tabs.querySelectorAll('button.on')[0];
+        if (b) {
+            pill.style.left = b.offsetLeft + 'px';
+            pill.style.width = b.offsetWidth + 'px'
+        }
+    });
+</script>
+</body>
+</html>

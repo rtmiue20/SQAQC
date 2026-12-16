@@ -4,8 +4,8 @@
 - **Học phần:** Đảm bảo và Kiểm soát Chất lượng Phần mềm (SQA & QC) – Đại học Kinh tế TP.HCM (UEH)
 - **Nhóm thực hiện:** Nhóm 09 (Nhóm trưởng: Nguyễn Văn Minh Triều – MSSV: `31241027455`)
 - **Phiên bản áp dụng:**
-  - `Release v1.0 Beta` (Nhánh `MinhTrieu` / Tag `v1.0-beta-sqa`): Bản cài cắm lỗi có kiểm soát (*Fault-Seeded Build*) phục vụ thực hành kiểm thử SQA/QC.
-  - `Release v2.0 Production` (Nhánh `v2.0-production` / Tag `v2.0.0`): Bản thương mại hoàn chỉnh sau khi khắc phục 100% phản hồi kiểm thử QA/QC.
+  - `Release v1.0 Beta` (Nhánh `master` / Tag `v1.0.0-beta`, commit `529b622`): Phiên bản nền sơ khởi (Baseline) phục vụ rà soát, phân tích tĩnh và kiểm thử phát hiện khiếm khuyết SQA/QC.
+  - `Release v2.0` (Nhánh `v2.0-production` / Tag `v2.0.0`, commit `da3cfc4` → HEAD `c9c8994`): Phiên bản cải tiến sau khi khắc phục 16/16 khiếm khuyết đã ghi nhận, đạt chuẩn nghiệm thu đồ án và sẵn sàng thử nghiệm Pilot quy mô nhỏ.
 
 ---
 

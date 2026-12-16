@@ -35,7 +35,9 @@ Ký hiệu: `C` = Create, `R` = Read, `U` = Update, `D` = Delete, `own` = chỉ 
 
 ---
 
-## 2. Danh mục 6 Lỗi Nghiệp vụ Cài cắm (`SQA-BUG-01` → `SQA-BUG-06`)
+## 2. Danh mục 6 Lỗi Nghiệp vụ Phát hiện trên `v1.0 Beta` (`SQA-BUG-01` → `SQA-BUG-06`)
+
+> **Truy vết SCM & Retest (Đồng bộ Báo cáo Vòng 2):** Toàn bộ 6 lỗi nghiệp vụ và 10 lỗ hổng bảo mật (`DEF-AC-001..010`) được ghi nhận trên phiên bản nền `v1.0 Beta` (Tag `v1.0.0-beta`, commit `529b622`) và được xác nhận khắc phục **16/16 CLOSED (Defect Closure Rate = 100%)** trên nhánh `v2.0-production` (Tag `v2.0.0`, commit `da3cfc4`, hoàn thiện qua PR `#8` `662eb07`, PR `#9` `1d4c22a`, PR `#12` `699b719`, PR `#17` `6fa7982`, PR `#20` `ec5e645`, PR `#21` `cb1afc7` / HEAD `c9c8994`).
 
 | Mã lỗi | Mức độ | Phân hệ | Mô tả chi tiết & Tác động kinh doanh | Vị trí lỗi (v1.0 Beta) | Bản vá trên `v2.0-production` |
 |---|---|---|---|---|---|
